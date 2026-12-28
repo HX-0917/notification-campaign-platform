@@ -11,7 +11,7 @@ A production-style SaaS platform that enables banks, airlines, fintech, and e-co
 ```text
 notification-campaign-platform/
 ├── .mvn/ & mvnw / mvnw.cmd   # Maven Wrapper (IntelliJ IDEA root Spring Boot layout)
-├── src/                      # Part 3 & 4: Java 21 + Spring Boot 3.4 + Flyway + MySQL 8
+├── src/                      # Part 3 & 4: Java 17 + Spring Boot 3.4 + Flyway + MySQL 8
 ├── pom.xml                   # Root Maven build file
 ├── Dockerfile                # Backend container image
 ├── frontend/                 # Part 1: React 18 + TypeScript + Tailwind CSS + React Query + Zustand
@@ -27,7 +27,7 @@ notification-campaign-platform/
 ---
 
 ## Prerequisites
-- **Java 21+** (tested with Java 21 / Java 23)
+- **Java 17+** (tested with Java 17 / Java 21 / Java 23)
 - **Maven 3.9+** (or IntelliJ IDEA bundled Maven)
 - **MySQL 8.0** (running locally on `localhost:3306`, viewable via **MySQL Workbench**)
 - **Node.js 20+** & **npm**

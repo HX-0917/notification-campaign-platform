@@ -14,6 +14,7 @@ import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 
 @Component
 public class PartitionedWorkerPool {
@@ -38,7 +39,12 @@ public class PartitionedWorkerPool {
         for (int i = 0; i < this.partitions; i++) {
             this.partitionQueues.add(new ArrayBlockingQueue<>(this.capacityPerPartition));
         }
-        this.executorService = Executors.newVirtualThreadPerTaskExecutor();
+        AtomicInteger threadIndex = new AtomicInteger(0);
+        this.executorService = Executors.newFixedThreadPool(this.partitions, runnable -> {
+            Thread thread = new Thread(runnable, "notification-partition-" + threadIndex.getAndIncrement());
+            thread.setDaemon(true);
+            return thread;
+        });
     }
 
     @PostConstruct
@@ -47,7 +53,7 @@ public class PartitionedWorkerPool {
             final int partitionId = partition;
             executorService.submit(() -> runPartitionLoop(partitionId));
         }
-        log.info("Started {} partitioned notification worker virtual threads (queueCapacityPerPartition={})",
+        log.info("Started {} partitioned notification worker threads (queueCapacityPerPartition={})",
                 partitions, capacityPerPartition);
     }
 

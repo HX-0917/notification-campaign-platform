@@ -7,8 +7,8 @@ A tenant launches a single campaign targeting **2,000,000 recipients**.
 1. **Streaming CSV Ingestion (`StreamingCsvParser` + JPA Batch Flush)**:
    - Reads the multipart `InputStream` line-by-line via `BufferedReader` in batches of 500 rows.
    - Calls `entityManager.flush(); entityManager.clear();` after every 500-row batch so Hibernate's first-level cache does not grow linearly with 2M objects (constant $O(500)$ heap memory).
-2. **Partitioned Virtual-Thread Worker Pool (`PartitionedWorkerPool`)**:
-   - Routes jobs by `hash(tenantId + externalRecipientId) % partitions` across `N` independent `ArrayBlockingQueue` partitions (capacity `5,000` per partition) processed by Java 21 Virtual Threads.
+2. **Partitioned Worker Thread Pool (`PartitionedWorkerPool`)**:
+   - Routes jobs by `hash(tenantId + externalRecipientId) % partitions` across `N` independent `ArrayBlockingQueue` partitions (capacity `5,000` per partition) processed by dedicated Java 17 worker threads (`notification-partition-<n>`).
 3. **Explicit Back-Pressure Handling**:
    - Bounded queues reject excess offers (`trySubmit(...) == false`) instead of exhausting JVM heap.
    - Unqueued jobs remain durably persisted in MySQL (`status = 'PENDING'`) and are paged in batches (`PageRequest.of(0, 200)`) by `OutboxAndRetryScheduler` as workers drain.

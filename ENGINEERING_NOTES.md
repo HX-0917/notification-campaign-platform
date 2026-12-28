@@ -17,8 +17,8 @@ The backend (`backend/`) is organized into explicit Bounded Contexts rather than
 - `OutboxAndRetryScheduler` polls `PENDING` outbox rows and dispatches job IDs into `PartitionedWorkerPool`.
 - **Tradeoff**: Polling outbox every 500ms adds up to ~500ms dispatch latency compared to direct in-memory publishing, but completely eliminates the dual-write bug (where a DB commit succeeds and in-memory publish is lost on crash, or vice versa).
 
-### 1.3 Concurrency, Virtual Threads & Bounded Back-Pressure
-- Enabled **Java 21 Virtual Threads** (`spring.threads.virtual.enabled=true`).
+### 1.3 Concurrency, Partitioned Worker Pool & Bounded Back-Pressure
+- Uses a **Java 17 Partitioned Worker Thread Pool** (`Executors.newFixedThreadPool` with named daemon threads `notification-partition-<n>`).
 - `PartitionedWorkerPool` maintains `N = 4` bounded `ArrayBlockingQueue` partitions (`hash(tenantId + recipientId) % 4`) with a capacity of 5,000 items per partition.
 - **Back-pressure**: If a partition queue is saturated, `trySubmit` returns `false` rather than blocking HTTP threads or throwing OOM; unqueued jobs remain safely persisted in MySQL (`PENDING`) and are picked up by the scheduler once backlog drains.
 
@@ -36,7 +36,7 @@ Three independent layers guarantee no recipient receives the same notification t
 
 ## 2. How the System Scales
 - **Constant-Memory CSV Ingestion**: `StreamingCsvParser` reads `InputStream` line-by-line via `BufferedReader` in 500-row batches and flushes/clears the JPA `EntityManager` (`entityManager.flush(); entityManager.clear();`) on every batch, keeping heap usage $O(500)$ even for 2,000,000-row uploads.
-- **Partitioned Workers**: Sharding in-flight jobs by `hash(tenantId:externalRecipientId) % partitions` balances CPU/IO across virtual threads and preserves per-recipient ordering.
+- **Partitioned Workers**: Sharding in-flight jobs by `hash(tenantId:externalRecipientId) % partitions` balances CPU/IO across dedicated partition worker threads and preserves per-recipient ordering.
 - **Path to 2M+ Campaigns & 10M/day**: See [SYSTEM_DESIGN.md](docs/SYSTEM_DESIGN.md) and [PART4_SCALING_BENCHMARK.md](docs/PART4_SCALING_BENCHMARK.md).
 
 ---

@@ -9,7 +9,7 @@
 flowchart LR
     Web["React Operations Dashboard\n(Web / WebSocket)"] --> GW["API Gateway\n(Auth, TLS, Tenant Quota)"]
     Mobile["React Native Ops App\n(SQLite Cache + Alerts)"] --> GW
-    GW --> API["Campaign Service API\n(Spring Boot + Virtual Threads)"]
+    GW --> API["Campaign Service API\n(Spring Boot + Partitioned Workers)"]
     API -->|Stream CSV batches| DB[("MySQL 8 Primary\n+ Read Replicas")]
     API -->|ACID Tx| Outbox["Outbox Table"]
     Outbox -->|Relay / CDC| Broker["Partitioned Queue / Kafka\n(By tenantId & channel)"]
@@ -31,7 +31,7 @@ flowchart LR
   - **Fair-Share Partitioning**: Queue topics/partitions are keyed by `hash(tenantId + recipientId)` with per-tenant concurrency caps, preventing one tenant's 2M campaign from starving another tenant's critical OTPs.
   - **Priority Lanes**: Separate `transactional-high` (OTP/security) and `campaign-bulk` (marketing) queues so bulk backlogs never delay time-sensitive alerts.
 - **Horizontal Scaling**:
-  - Stateless Spring Boot API & Worker pods scale horizontally behind Kubernetes HPA based on **queue backlog lag** and **CPU/virtual-thread saturation**.
+  - Stateless Spring Boot API & Worker pods scale horizontally behind Kubernetes HPA based on **queue backlog lag** and **CPU/worker-pool saturation**.
   - Large CSV uploads (>10 MB) shift to **pre-signed S3 upload + chunked async ingestion**.
 
 ---
