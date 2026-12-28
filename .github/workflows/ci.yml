@@ -17,7 +17,6 @@ jobs:
           java-version: '21'
           cache: maven
       - name: Build & Test Backend
-        working-directory: backend
         run: mvn -B test
 
   frontend:

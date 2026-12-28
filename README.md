@@ -10,7 +10,10 @@ A production-style SaaS platform that enables banks, airlines, fintech, and e-co
 
 ```text
 notification-campaign-platform/
-├── backend/                  # Part 3 & 4: Java 21 + Spring Boot 3.4 + Flyway + MySQL 8
+├── .mvn/ & mvnw / mvnw.cmd   # Maven Wrapper (IntelliJ IDEA root Spring Boot layout)
+├── src/                      # Part 3 & 4: Java 21 + Spring Boot 3.4 + Flyway + MySQL 8
+├── pom.xml                   # Root Maven build file
+├── Dockerfile                # Backend container image
 ├── frontend/                 # Part 1: React 18 + TypeScript + Tailwind CSS + React Query + Zustand
 ├── mobile/                   # Part 2: React Native (Expo TypeScript) + SQLite + Biometric Lock
 ├── scripts/                  # Part 4: 2M-row streaming CSV generator & benchmark script
@@ -38,23 +41,22 @@ notification-campaign-platform/
 Flyway automatically creates the `campaign_service` schema, all 8 tables, and seed tenants (`tenant-maybank-01`, `tenant-airasia-02`, `tenant-grab-03`, `tenant-quota-exceeded`) on startup — **no manual SQL execution required**.
 
 #### Option A: IntelliJ IDEA
-1. Open `notification-campaign-platform/backend` in **IntelliJ IDEA** (as a Maven project).
-2. Edit Run Configuration for `CampaignServiceApplication` and add Environment Variable:
+1. Open `notification-campaign-platform` directly in **IntelliJ IDEA** (auto-detected as a Maven Spring Boot project via root `pom.xml`).
+2. Create `src/main/resources/application-local.properties` (already gitignored) or set Run Configuration Environment Variable:
    ```text
-   DB_PASSWORD=your_mysql_root_password
+   spring.datasource.password=your_mysql_root_password
    ```
-   *(Optional if you use a custom user/port: `DB_USERNAME=root`, `DB_URL=jdbc:mysql://localhost:3306/campaign_service?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC`)*
-3. Click **Run**. Backend starts on `http://localhost:8080`.
+   *(Or env var `DB_PASSWORD=your_mysql_root_password`; optional custom user/URL: `DB_USERNAME=root`, `DB_URL=jdbc:mysql://127.0.0.1:3306/campaign_service?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=Asia/Kuala_Lumpur&allowPublicKeyRetrieval=true`)*
+3. Click **Run** on `CampaignServiceApplication`. Backend starts on `http://localhost:8080`.
 
 #### Option B: Terminal
 ```powershell
-cd backend
 $env:DB_PASSWORD="your_mysql_root_password"
-mvn spring-boot:run
+.\mvnw.cmd spring-boot:run
 ```
 
 #### Inspecting Data in MySQL Workbench
-Connect to `localhost:3306` (`root`) in **MySQL Workbench**, refresh schemas, and double-click `campaign_service`. You can query:
+Connect to `127.0.0.1:3306` (`root`) in **MySQL Workbench**, refresh schemas, and double-click `campaign_service`. You can query:
 - `tenants` — multi-tenant plans & monthly quotas
 - `campaigns` — campaign status (`SCHEDULED` / `RUNNING` / `COMPLETED` / `FAILED`) and live counts
 - `recipients` & `notification_jobs` — tenant-scoped jobs with `idempotency_key` & `partition_key`
@@ -90,7 +92,6 @@ npx expo start
 
 ## Running Automated Tests
 ```bash
-cd backend
 mvn test
 ```
 Runs unit tests (`TokenBucketRateLimiterTest`, `ResiliencyAndMaskingTest`, `StreamingCsvParserTest`, `RuleEngineTest`) and full Spring Boot integration test (`CampaignApiIntegrationTest` verifying Flyway migrations, streaming CSV ingestion, suppression skipping, async worker execution, idempotent DB logging, and quota rejection).
