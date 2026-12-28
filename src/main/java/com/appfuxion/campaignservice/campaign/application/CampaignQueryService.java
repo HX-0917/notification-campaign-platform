@@ -15,6 +15,8 @@ import com.appfuxion.campaignservice.delivery.infrastructure.persistence.Deliver
 import com.appfuxion.campaignservice.delivery.infrastructure.persistence.NotificationJobRepository;
 import com.appfuxion.campaignservice.provider.domain.ProviderNotificationLog;
 import com.appfuxion.campaignservice.provider.infrastructure.ProviderNotificationLogRepository;
+import com.appfuxion.campaignservice.rules.SuppressionEntry;
+import com.appfuxion.campaignservice.rules.SuppressionRepository;
 import com.appfuxion.campaignservice.shared.api.ResourceNotFoundException;
 import com.appfuxion.campaignservice.shared.domain.Channel;
 import com.appfuxion.campaignservice.shared.util.MaskingUtils;
@@ -91,6 +93,7 @@ public class CampaignQueryService {
     private final NotificationJobRepository jobRepository;
     private final DeliveryAttemptRepository attemptRepository;
     private final ProviderNotificationLogRepository providerLogRepository;
+    private final SuppressionRepository suppressionRepository;
     private final PartitionedWorkerPool workerPool;
     private final ChannelCircuitBreaker circuitBreaker;
     private final TokenBucketRateLimiter rateLimiter;
@@ -101,6 +104,7 @@ public class CampaignQueryService {
             NotificationJobRepository jobRepository,
             DeliveryAttemptRepository attemptRepository,
             ProviderNotificationLogRepository providerLogRepository,
+            SuppressionRepository suppressionRepository,
             PartitionedWorkerPool workerPool,
             ChannelCircuitBreaker circuitBreaker,
             TokenBucketRateLimiter rateLimiter) {
@@ -109,6 +113,7 @@ public class CampaignQueryService {
         this.jobRepository = jobRepository;
         this.attemptRepository = attemptRepository;
         this.providerLogRepository = providerLogRepository;
+        this.suppressionRepository = suppressionRepository;
         this.workerPool = workerPool;
         this.circuitBreaker = circuitBreaker;
         this.rateLimiter = rateLimiter;
@@ -172,6 +177,11 @@ public class CampaignQueryService {
     @Transactional(readOnly = true)
     public List<Tenant> listTenants() {
         return tenantRepository.findAll(Sort.by("name"));
+    }
+
+    @Transactional(readOnly = true)
+    public List<SuppressionEntry> listSuppressionEntries() {
+        return suppressionRepository.findAll(Sort.by("tenantId", "channel", "externalRecipientId"));
     }
 
     private CampaignSummaryDto toSummary(Campaign c) {

@@ -9,6 +9,7 @@ import com.appfuxion.campaignservice.campaign.application.CampaignService.Create
 import com.appfuxion.campaignservice.campaign.application.CampaignService.RetryCampaignResult;
 import com.appfuxion.campaignservice.campaign.domain.CampaignStatus;
 import com.appfuxion.campaignservice.campaign.domain.Tenant;
+import com.appfuxion.campaignservice.rules.SuppressionEntry;
 import com.appfuxion.campaignservice.shared.domain.Channel;
 import org.springframework.data.domain.Page;
 import org.springframework.http.MediaType;
@@ -79,5 +80,10 @@ public class CampaignController {
     @GetMapping("/tenants")
     public ResponseEntity<List<Tenant>> listTenants() {
         return ResponseEntity.ok(queryService.listTenants());
+    }
+
+    @GetMapping("/suppression-list")
+    public ResponseEntity<List<SuppressionEntry>> listSuppressionEntries() {
+        return ResponseEntity.ok(queryService.listSuppressionEntries());
     }
 }

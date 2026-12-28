@@ -176,15 +176,15 @@ export function CampaignListTable() {
             <table className="w-full text-left text-sm">
               <thead className="bg-slate-50/90 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-200/80">
                 <tr>
-                  <th className="px-5 py-3 font-semibold">Campaign</th>
-                  <th className="px-4 py-3 font-semibold">Tenant</th>
-                  <th className="px-4 py-3 font-semibold">Channel</th>
-                  <th className="px-4 py-3 font-semibold w-44">Delivery Progress</th>
-                  <th className="px-3 py-3 font-semibold text-right">Total</th>
-                  <th className="px-3 py-3 font-semibold text-right">Sent</th>
-                  <th className="px-3 py-3 font-semibold text-right">Failed</th>
-                  <th className="px-4 py-3 font-semibold">Status</th>
-                  <th className="px-5 py-3 font-semibold">Created</th>
+                  <th className="px-5 py-3.5 font-semibold">Campaign</th>
+                  <th className="px-4 py-3.5 font-semibold">Tenant</th>
+                  <th className="px-4 py-3.5 font-semibold">Channel</th>
+                  <th className="px-4 py-3.5 font-semibold min-w-[190px]">Completion Progress</th>
+                  <th className="px-3 py-3.5 font-semibold text-right">Total</th>
+                  <th className="px-3 py-3.5 font-semibold text-right">Sent</th>
+                  <th className="px-3 py-3.5 font-semibold text-right">Failed</th>
+                  <th className="px-4 py-3.5 font-semibold">Status</th>
+                  <th className="px-5 py-3.5 font-semibold whitespace-nowrap">Created</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -194,6 +194,13 @@ export function CampaignListTable() {
                   const sentPct = Math.min(100, (c.sentCount * 100) / denom);
                   const failPct = Math.min(100 - sentPct, (c.failedCount * 100) / denom);
                   const skipPct = Math.min(100 - sentPct - failPct, (c.skippedCount * 100) / denom);
+                  const processedCount = c.sentCount + c.failedCount + c.skippedCount;
+                  const processedPct = c.totalRecipients === 0 ? 0 : Math.min(100, Math.round((processedCount * 100) / denom));
+                  const createdDate = new Date(c.createdAt);
+                  const subParts: string[] = [];
+                  if (c.skippedCount > 0) subParts.push(`${c.skippedCount} skipped`);
+                  if (c.delayedCount > 0) subParts.push(`${c.delayedCount} delayed`);
+                  if (c.pendingCount > 0) subParts.push(`${c.pendingCount} pending`);
 
                   return (
                     <tr
@@ -205,13 +212,13 @@ export function CampaignListTable() {
                           : 'hover:bg-slate-50/90'
                       }`}
                     >
-                      <td className="px-5 py-3.5">
-                        <div className="font-semibold text-slate-900 text-[13px] group-hover:text-indigo-700 transition-colors">
+                      <td className="px-5 py-4">
+                        <div className="font-semibold text-slate-900 text-sm leading-snug group-hover:text-indigo-700 transition-colors">
                           {c.name}
                         </div>
-                        <div className="flex items-center gap-1.5 mt-0.5">
+                        <div className="flex items-center gap-1.5 mt-1">
                           <span className="font-mono text-[11px] text-slate-400">
-                            {c.id.length > 18 ? `${c.id.slice(0, 18)}…` : c.id}
+                            {c.id.length > 20 ? `${c.id.slice(0, 20)}…` : c.id}
                           </span>
                           <button
                             type="button"
@@ -223,16 +230,16 @@ export function CampaignListTable() {
                           </button>
                         </div>
                       </td>
-                      <td className="px-4 py-3.5">
-                        <span className="inline-flex items-center rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700">
+                      <td className="px-4 py-4">
+                        <span className="inline-flex items-center rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700 whitespace-nowrap">
                           {c.tenantId}
                         </span>
                       </td>
-                      <td className="px-4 py-3.5">
+                      <td className="px-4 py-4">
                         <ChannelBadge channel={c.channel} />
                       </td>
-                      <td className="px-4 py-3.5">
-                        <div className="flex items-center gap-2">
+                      <td className="px-4 py-4">
+                        <div className="flex items-center gap-2.5">
                           <div className="h-2 w-28 overflow-hidden rounded-full bg-slate-200/80 flex">
                             <div
                               className="h-full bg-emerald-500 transition-all duration-300"
@@ -240,35 +247,43 @@ export function CampaignListTable() {
                               title={`Sent: ${c.sentCount}`}
                             />
                             <div
+                              className="h-full bg-amber-400 transition-all duration-300"
+                              style={{ width: `${skipPct}%` }}
+                              title={`Skipped (Suppressed): ${c.skippedCount}`}
+                            />
+                            <div
                               className="h-full bg-rose-500 transition-all duration-300"
                               style={{ width: `${failPct}%` }}
                               title={`Failed: ${c.failedCount}`}
                             />
-                            <div
-                              className="h-full bg-amber-400 transition-all duration-300"
-                              style={{ width: `${skipPct}%` }}
-                              title={`Skipped: ${c.skippedCount}`}
-                            />
                           </div>
-                          <span className="text-[11px] font-semibold text-slate-600 tabular-nums">
-                            {Math.round(sentPct)}%
+                          <span className="text-xs font-semibold text-slate-800 tabular-nums w-9">
+                            {processedPct}%
                           </span>
                         </div>
+                        <div className="mt-1 text-[11px] text-slate-500 tabular-nums">
+                          {c.sentCount} sent{subParts.length > 0 ? ` · ${subParts.join(' · ')}` : ''}
+                        </div>
                       </td>
-                      <td className="px-3 py-3.5 text-right font-mono text-xs text-slate-700 tabular-nums">
+                      <td className="px-3 py-4 text-right font-mono text-sm font-semibold text-slate-800 tabular-nums">
                         {c.totalRecipients.toLocaleString()}
                       </td>
-                      <td className="px-3 py-3.5 text-right font-mono text-xs font-semibold text-emerald-600 tabular-nums">
+                      <td className="px-3 py-4 text-right font-mono text-sm font-semibold text-emerald-600 tabular-nums">
                         {c.sentCount.toLocaleString()}
                       </td>
-                      <td className="px-3 py-3.5 text-right font-mono text-xs font-semibold text-rose-600 tabular-nums">
+                      <td className="px-3 py-4 text-right font-mono text-sm font-semibold text-rose-600 tabular-nums">
                         {c.failedCount.toLocaleString()}
                       </td>
-                      <td className="px-4 py-3.5">
+                      <td className="px-4 py-4">
                         <CampaignStatusBadge status={c.status} />
                       </td>
-                      <td className="px-5 py-3.5 text-xs text-slate-500 whitespace-nowrap tabular-nums">
-                        {new Date(c.createdAt).toLocaleString()}
+                      <td className="px-5 py-4 text-xs text-slate-600 whitespace-nowrap tabular-nums">
+                        <div className="font-medium text-slate-700">
+                          {createdDate.toLocaleDateString()}
+                        </div>
+                        <div className="text-[11px] text-slate-400 mt-0.5">
+                          {createdDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                        </div>
                       </td>
                     </tr>
                   );

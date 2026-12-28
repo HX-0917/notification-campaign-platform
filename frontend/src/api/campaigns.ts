@@ -6,6 +6,7 @@ import type {
   Channel,
   CreateCampaignResponse,
   PageResponse,
+  SuppressionEntry,
   Tenant
 } from '../types/campaign';
 
@@ -26,6 +27,11 @@ export interface CampaignListParams {
 
 export async function fetchTenants(): Promise<Tenant[]> {
   const { data } = await apiClient.get<Tenant[]>('/tenants');
+  return data;
+}
+
+export async function fetchSuppressionList(): Promise<SuppressionEntry[]> {
+  const { data } = await apiClient.get<SuppressionEntry[]>('/suppression-list');
   return data;
 }
 

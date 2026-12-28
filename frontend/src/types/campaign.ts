@@ -98,3 +98,12 @@ export interface CreateCampaignResponse {
   skippedByRules: number;
   delayedByDnd: number;
 }
+
+export interface SuppressionEntry {
+  id: string;
+  tenantId: string;
+  externalRecipientId: string;
+  channel: Channel;
+  reason: string;
+  createdAt: string;
+}

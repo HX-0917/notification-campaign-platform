@@ -22,9 +22,16 @@ import { fetchCampaignDetail, retryCampaignFailures } from '../api/campaigns';
 import { useDashboardStore } from '../store/useDashboardStore';
 import { CampaignStatusBadge, ChannelBadge, JobStatusBadge } from './StatusBadge';
 
-export function CampaignDetailPanel({ campaignId }: { campaignId: string | null }) {
+export function CampaignDetailPanel({
+  campaignId,
+  latestCampaignId
+}: {
+  campaignId: string | null;
+  latestCampaignId?: string | null;
+}) {
   const queryClient = useQueryClient();
   const showToast = useDashboardStore((s) => s.showToast);
+  const setSelectedCampaignId = useDashboardStore((s) => s.setSelectedCampaignId);
   const [activeTab, setActiveTab] = useState<'jobs' | 'logs'>('jobs');
 
   const { data, isLoading, isError } = useQuery({
@@ -59,15 +66,27 @@ export function CampaignDetailPanel({ campaignId }: { campaignId: string | null 
 
   if (!campaignId) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white/80 p-12 text-center">
-        <div className="rounded-2xl bg-indigo-50 p-3 text-indigo-500 mb-3">
-          <Activity className="h-6 w-6" />
+      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200/90 bg-white px-5 py-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-3.5">
+          <div className="rounded-xl bg-indigo-50 p-2.5 text-indigo-600 shrink-0">
+            <Activity className="h-5 w-5" />
+          </div>
+          <div>
+            <h3 className="text-sm font-semibold text-slate-900">Campaign Telemetry Inspector</h3>
+            <p className="text-xs text-slate-500">
+              Select a campaign row above to view delivery rate trends, error breakdowns, retry queue, and masked provider logs.
+            </p>
+          </div>
         </div>
-        <h3 className="text-sm font-semibold text-slate-900">No Campaign Selected</h3>
-        <p className="mt-1 text-xs text-slate-500 max-w-md">
-          Click any row in the Campaign Directory above to open live operational metrics,
-          delivery rate graphs, error breakdowns, retry queue status, and masked provider logs.
-        </p>
+        {latestCampaignId && (
+          <button
+            type="button"
+            onClick={() => setSelectedCampaignId(latestCampaignId)}
+            className="shrink-0 rounded-lg border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100"
+          >
+            Inspect Latest Campaign
+          </button>
+        )}
       </div>
     );
   }
@@ -144,7 +163,8 @@ export function CampaignDetailPanel({ campaignId }: { campaignId: string | null 
             {data.deliveryRatePct.toFixed(1)}%
           </div>
           <div className="mt-1 text-[11px] text-slate-500 tabular-nums">
-            {campaign.sentCount} sent • {campaign.skippedCount} skipped • {campaign.delayedCount} DND
+            {campaign.sentCount + campaign.failedCount + campaign.skippedCount}/{campaign.totalRecipients} processed •{' '}
+            {campaign.skippedCount} skipped{campaign.delayedCount > 0 ? ` • ${campaign.delayedCount} DND` : ''}
           </div>
         </div>
 

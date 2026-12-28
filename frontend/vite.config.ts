@@ -8,6 +8,7 @@ export default defineConfig({
     proxy: {
       '/campaigns': 'http://localhost:8080',
       '/tenants': 'http://localhost:8080',
+      '/suppression-list': 'http://localhost:8080',
       '/actuator': 'http://localhost:8080',
       '/ws': {
         target: 'ws://localhost:8080',
