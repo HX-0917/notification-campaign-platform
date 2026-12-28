@@ -1,0 +1,27 @@
+{
+  "expo": {
+    "name": "NotifyOps Mobile",
+    "slug": "notifyops-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSFaceIDUsageDescription": "Authenticate to access sensitive multi-tenant campaign telemetry."
+      }
+    },
+    "android": {
+      "permissions": [
+        "USE_BIOMETRIC",
+        "USE_FINGERPRINT",
+        "POST_NOTIFICATIONS"
+      ]
+    },
+    "plugins": [
+      "expo-local-authentication",
+      "expo-sqlite"
+    ]
+  }
+}
