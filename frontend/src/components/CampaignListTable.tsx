@@ -52,7 +52,7 @@ export function CampaignListTable() {
   };
 
   return (
-    <div className="rounded-2xl border border-slate-200/90 bg-white shadow-sm overflow-hidden">
+    <div className="saas-card overflow-hidden">
       <div className="border-b border-slate-200/80 px-5 py-4 bg-white">
         <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
           <div>

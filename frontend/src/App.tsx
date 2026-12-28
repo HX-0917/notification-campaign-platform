@@ -45,7 +45,7 @@ const COMPLIANCE_RULES: {
     level: 'Recipient',
     action: 'SKIP',
     ctaLabel: 'View Suppression List',
-    badge: 'bg-amber-100 text-amber-800',
+    badge: 'bg-amber-50 text-amber-800 ring-1 ring-inset ring-amber-600/25',
     reason: 'Opted-out recipients in suppression_list are skipped without failing the campaign.',
     policyDetails: [
       'Checked before enqueuing every NotificationJob against tenant + externalRecipientId + channel.',
@@ -59,7 +59,7 @@ const COMPLIANCE_RULES: {
     level: 'Channel',
     action: 'DELAY',
     ctaLabel: 'View Policy Rules',
-    badge: 'bg-purple-100 text-purple-700',
+    badge: 'bg-purple-50 text-purple-800 ring-1 ring-inset ring-purple-600/25',
     reason: 'SMS & Push held between 10:00 PM and 8:00 AM recipient local time (unless Transactional OTP).',
     policyDetails: [
       'Active window: 22:00 – 08:00 in each recipient timezone (default Asia/Kuala_Lumpur).',
@@ -73,7 +73,7 @@ const COMPLIANCE_RULES: {
     level: 'Tenant',
     action: 'REJECT',
     ctaLabel: 'View Quota Policy',
-    badge: 'bg-rose-100 text-rose-700',
+    badge: 'bg-rose-50 text-rose-800 ring-1 ring-inset ring-rose-600/25',
     reason: 'Rejects campaign creation (HTTP 422) when monthly campaign or message quota is exceeded.',
     policyDetails: [
       'Validates both monthly_campaign_limit and monthly_message_limit inside the ingestion transaction.',
@@ -87,7 +87,7 @@ const COMPLIANCE_RULES: {
     level: 'Campaign',
     action: 'DISCARD',
     ctaLabel: 'View Dedup Policy',
-    badge: 'bg-slate-200 text-slate-800',
+    badge: 'bg-slate-100 text-slate-800 ring-1 ring-inset ring-slate-300/80',
     reason: 'Exact message hash sent for the same tenant & channel within the last 5 minutes is blocked.',
     policyDetails: [
       'Computes SHA-256 over channel + trimmed messageTemplate on campaign creation.',
@@ -181,15 +181,15 @@ export function App() {
   };
 
   const SidebarContent = (
-    <div className="flex h-full flex-col bg-slate-950 text-slate-100">
-      <div className="flex items-center justify-between px-5 py-5 border-b border-slate-800/80">
+    <div className="sidebar-surface flex h-full flex-col text-slate-100 border-r border-slate-800/70">
+      <div className="flex items-center justify-between px-5 py-5 border-b border-white/[0.06]">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-lg shadow-indigo-900/40">
-            <Bell className="h-4.5 w-4.5" />
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-indigo-700 text-white shadow-lg shadow-indigo-950/60 ring-1 ring-white/15">
+            <Bell className="h-4 w-4" />
           </div>
           <div>
             <div className="text-sm font-bold tracking-tight text-white">NotifyOps</div>
-            <div className="text-[10px] font-medium uppercase tracking-wider text-indigo-300">
+            <div className="text-[10px] font-medium uppercase tracking-wider text-indigo-300/90">
               Enterprise Console
             </div>
           </div>
@@ -197,7 +197,7 @@ export function App() {
         <button
           type="button"
           onClick={() => setMobileMenuOpen(false)}
-          className="lg:hidden rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
+          className="lg:hidden rounded-lg p-1 text-slate-400 hover:bg-white/10 hover:text-white"
         >
           <X className="h-5 w-5" />
         </button>
@@ -210,7 +210,7 @@ export function App() {
             setMobileMenuOpen(false);
             setCreateModalOpen(true);
           }}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500"
+          className="btn-primary w-full gap-2 rounded-xl px-4 py-2.5 text-sm"
         >
           <Plus className="h-4 w-4" />
           Launch Campaign
@@ -218,7 +218,7 @@ export function App() {
       </div>
 
       <nav className="flex-1 space-y-1 px-3">
-        <div className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-widest text-slate-500">
+        <div className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-widest text-slate-400/80">
           Workspace
         </div>
         {navItems.map((item) => {
@@ -229,25 +229,30 @@ export function App() {
               key={item.id}
               type="button"
               onClick={() => setActiveView(item.id)}
-              className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
+              className={`relative flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-150 ${
                 active
-                  ? 'bg-indigo-600/20 text-indigo-200 ring-1 ring-inset ring-indigo-500/30'
-                  : 'text-slate-400 hover:bg-slate-900 hover:text-slate-100'
+                  ? 'bg-indigo-500/15 text-white ring-1 ring-inset ring-indigo-400/30'
+                  : 'text-slate-400 hover:bg-white/[0.05] hover:text-slate-100'
               }`}
             >
-              <Icon className={`h-4 w-4 ${active ? 'text-indigo-400' : 'text-slate-500'}`} />
+              {active && (
+                <span className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-indigo-400" />
+              )}
+              <Icon className={`h-4 w-4 ${active ? 'text-indigo-300' : 'text-slate-500'}`} />
               <span>{item.label}</span>
             </button>
           );
         })}
       </nav>
 
-      <div className="m-3 rounded-xl border border-slate-800 bg-slate-900/70 p-3.5 space-y-2.5">
+      <div className="m-3 rounded-xl border border-white/[0.08] bg-white/[0.04] p-3.5 space-y-2.5 backdrop-blur-sm">
         <div className="flex items-center justify-between text-xs">
-          <span className="font-medium text-slate-300">Stream Status</span>
+          <span className="font-medium text-slate-200">Stream Status</span>
           <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-              wsConnected ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/15 text-amber-300'
+            className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-semibold ring-1 ring-inset ${
+              wsConnected
+                ? 'bg-emerald-500/15 text-emerald-300 ring-emerald-400/30'
+                : 'bg-amber-500/15 text-amber-300 ring-amber-400/30'
             }`}
           >
             <Radio className={`h-2.5 w-2.5 ${wsConnected ? 'animate-pulse' : ''}`} />
@@ -255,16 +260,16 @@ export function App() {
           </span>
         </div>
         <div className="text-[11px] text-slate-400 leading-relaxed">
-          API: <span className="font-mono text-slate-300">MySQL 8 / Flyway</span>
+          DB: <span className="font-mono text-slate-200">MySQL 8 / Flyway</span>
           <br />
-          Limit: <span className="font-mono text-slate-300">100 req/min/ch</span>
+          Limit: <span className="font-mono text-slate-200">100 req/min/ch</span>
         </div>
       </div>
     </div>
   );
 
   return (
-    <div className="min-h-screen bg-slate-50 flex">
+    <div className="min-h-screen bg-[#f6f8fb] flex">
       {/* Desktop Sidebar */}
       <aside className="hidden lg:fixed lg:inset-y-0 lg:flex lg:w-64 lg:flex-col z-40">
         {SidebarContent}
@@ -303,10 +308,10 @@ export function App() {
 
             <div className="flex items-center gap-2.5 shrink-0">
               <div
-                className={`hidden sm:inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium border ${
+                className={`hidden sm:inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold border ${
                   wsConnected
-                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                    : 'bg-slate-100 text-slate-600 border-slate-200'
+                    ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                    : 'bg-slate-100 text-slate-700 border-slate-200'
                 }`}
               >
                 <Radio className={`h-3.5 w-3.5 ${wsConnected ? 'animate-pulse text-emerald-600' : ''}`} />
@@ -316,7 +321,7 @@ export function App() {
               <button
                 type="button"
                 onClick={() => setCreateModalOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-indigo-700"
+                className="btn-primary gap-1.5 px-3.5 py-2 text-xs"
               >
                 <Plus className="h-3.5 w-3.5" />
                 Create Campaign
@@ -331,27 +336,27 @@ export function App() {
             <>
               {/* KPI Strip */}
               <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm">
+                <div className="saas-card saas-card-hover p-5">
                   <div className="flex items-center justify-between text-xs font-medium text-slate-500">
                     <span>Total Campaigns</span>
-                    <span className="rounded-lg bg-indigo-50 p-1.5 text-indigo-600">
+                    <span className="rounded-lg bg-indigo-50 p-1.5 text-indigo-600 ring-1 ring-inset ring-indigo-600/10">
                       <Send className="h-4 w-4" />
                     </span>
                   </div>
-                  <div className="mt-2.5 text-2xl font-bold text-slate-900 tabular-nums">
+                  <div className="mt-2.5 text-2xl font-bold tracking-tight text-slate-900 tabular-nums">
                     {overview?.totalElements ?? 0}
                   </div>
                   <p className="mt-1 text-xs text-slate-500">{runningCount} currently active</p>
                 </div>
 
-                <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm">
+                <div className="saas-card saas-card-hover p-5">
                   <div className="flex items-center justify-between text-xs font-medium text-slate-500">
                     <span>Messages Delivered</span>
-                    <span className="rounded-lg bg-emerald-50 p-1.5 text-emerald-600">
+                    <span className="rounded-lg bg-emerald-50 p-1.5 text-emerald-600 ring-1 ring-inset ring-emerald-600/10">
                       <Zap className="h-4 w-4" />
                     </span>
                   </div>
-                  <div className="mt-2.5 text-2xl font-bold text-slate-900 tabular-nums">
+                  <div className="mt-2.5 text-2xl font-bold tracking-tight text-slate-900 tabular-nums">
                     {totalSent.toLocaleString()}
                   </div>
                   <p className="mt-1 text-xs text-slate-500 tabular-nums">
@@ -359,27 +364,27 @@ export function App() {
                   </p>
                 </div>
 
-                <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm">
+                <div className="saas-card saas-card-hover p-5">
                   <div className="flex items-center justify-between text-xs font-medium text-slate-500">
                     <span>Platform Delivery Rate</span>
-                    <span className="rounded-lg bg-sky-50 p-1.5 text-sky-600">
+                    <span className="rounded-lg bg-sky-50 p-1.5 text-sky-600 ring-1 ring-inset ring-sky-600/10">
                       <Radio className="h-4 w-4" />
                     </span>
                   </div>
-                  <div className="mt-2.5 text-2xl font-bold text-slate-900 tabular-nums">
+                  <div className="mt-2.5 text-2xl font-bold tracking-tight text-slate-900 tabular-nums">
                     {globalRate.toFixed(1)}%
                   </div>
                   <p className="mt-1 text-xs text-slate-500">Email • SMS • Push channels</p>
                 </div>
 
-                <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm">
+                <div className="saas-card saas-card-hover p-5">
                   <div className="flex items-center justify-between text-xs font-medium text-slate-500">
                     <span>Active Guardrails</span>
-                    <span className="rounded-lg bg-violet-50 p-1.5 text-violet-600">
+                    <span className="rounded-lg bg-violet-50 p-1.5 text-violet-600 ring-1 ring-inset ring-violet-600/10">
                       <ShieldCheck className="h-4 w-4" />
                     </span>
                   </div>
-                  <div className="mt-2.5 text-2xl font-bold text-slate-900 tabular-nums">100 req/min</div>
+                  <div className="mt-2.5 text-2xl font-bold tracking-tight text-slate-900 tabular-nums">100 req/min</div>
                   <p className="mt-1 text-xs text-slate-500">Token Bucket + Suppression + DND</p>
                 </div>
               </section>
@@ -392,37 +397,37 @@ export function App() {
               />
 
               {/* System Health Overview */}
-              <section className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm">
+              <section className="saas-card p-5">
                 <div className="flex items-center justify-between mb-3.5">
                   <h2 className="text-sm font-semibold text-slate-900">System Health Overview</h2>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 border border-emerald-200">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800 ring-1 ring-inset ring-emerald-600/20">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
                     All Subsystems Operational
                   </span>
                 </div>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 text-xs">
-                  <div className="flex items-start gap-3 rounded-xl bg-slate-50 border border-slate-200/70 p-3.5">
+                  <div className="flex items-start gap-3 rounded-xl bg-[#f6f8fb] border border-slate-200/70 p-3.5">
                     <Database className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
                     <div>
                       <div className="font-semibold text-slate-900">MySQL 8 + Flyway</div>
                       <div className="text-slate-500 mt-0.5">Schema v3 • 8 tables healthy</div>
                     </div>
                   </div>
-                  <div className="flex items-start gap-3 rounded-xl bg-slate-50 border border-slate-200/70 p-3.5">
+                  <div className="flex items-start gap-3 rounded-xl bg-[#f6f8fb] border border-slate-200/70 p-3.5">
                     <Cpu className="h-4 w-4 text-indigo-600 shrink-0 mt-0.5" />
                     <div>
                       <div className="font-semibold text-slate-900">Partitioned Workers</div>
                       <div className="text-slate-500 mt-0.5">4 threads • 20,000 queue cap</div>
                     </div>
                   </div>
-                  <div className="flex items-start gap-3 rounded-xl bg-slate-50 border border-slate-200/70 p-3.5">
+                  <div className="flex items-start gap-3 rounded-xl bg-[#f6f8fb] border border-slate-200/70 p-3.5">
                     <Gauge className="h-4 w-4 text-sky-600 shrink-0 mt-0.5" />
                     <div>
                       <div className="font-semibold text-slate-900">Token Bucket Limiter</div>
                       <div className="text-slate-500 mt-0.5">100 req/min per channel</div>
                     </div>
                   </div>
-                  <div className="flex items-start gap-3 rounded-xl bg-slate-50 border border-slate-200/70 p-3.5">
+                  <div className="flex items-start gap-3 rounded-xl bg-[#f6f8fb] border border-slate-200/70 p-3.5">
                     <ShieldCheck className="h-4 w-4 text-violet-600 shrink-0 mt-0.5" />
                     <div>
                       <div className="font-semibold text-slate-900">Transactional Outbox</div>
@@ -438,30 +443,30 @@ export function App() {
             <div className="space-y-5">
               {/* Summary KPI Strip */}
               <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm">
+                <div className="saas-card saas-card-hover p-5">
                   <div className="text-xs font-medium text-slate-500">Active Tenants</div>
-                  <div className="mt-2 text-2xl font-bold text-slate-900 tabular-nums">{tenants.length}</div>
+                  <div className="mt-2 text-2xl font-bold tracking-tight text-slate-900 tabular-nums">{tenants.length}</div>
                   <p className="mt-1 text-xs text-slate-500">Logically isolated schemas</p>
                 </div>
-                <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm">
+                <div className="saas-card saas-card-hover p-5">
                   <div className="text-xs font-medium text-slate-500">Total Messages Used</div>
-                  <div className="mt-2 text-2xl font-bold text-slate-900 tabular-nums">
+                  <div className="mt-2 text-2xl font-bold tracking-tight text-slate-900 tabular-nums">
                     {totalMessagesUsed.toLocaleString()}
                   </div>
                   <p className="mt-1 text-xs text-slate-500">Current billing cycle</p>
                 </div>
-                <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm">
+                <div className="saas-card saas-card-hover p-5">
                   <div className="text-xs font-medium text-slate-500">Remaining Monthly Quota</div>
-                  <div className="mt-2 text-2xl font-bold text-emerald-600 tabular-nums">
+                  <div className="mt-2 text-2xl font-bold tracking-tight text-emerald-700 tabular-nums">
                     {remainingQuota.toLocaleString()}
                   </div>
                   <p className="mt-1 text-xs text-slate-500 tabular-nums">
                     of {totalMessageLimit.toLocaleString()} total allocation
                   </p>
                 </div>
-                <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm">
+                <div className="saas-card saas-card-hover p-5">
                   <div className="text-xs font-medium text-slate-500">Overall Utilization</div>
-                  <div className="mt-2 text-2xl font-bold text-indigo-600 tabular-nums">
+                  <div className="mt-2 text-2xl font-bold tracking-tight text-indigo-700 tabular-nums">
                     {utilizationPct.toFixed(2)}%
                   </div>
                   <p className="mt-1 text-xs text-slate-500">Across all tenant tiers</p>
@@ -478,8 +483,8 @@ export function App() {
                   return (
                     <div
                       key={t.id}
-                      className={`rounded-2xl border bg-white p-5 shadow-sm space-y-4 ${
-                        overQuota ? 'border-rose-200 ring-1 ring-rose-100' : 'border-slate-200/90'
+                      className={`saas-card saas-card-hover p-5 space-y-4 ${
+                        overQuota ? 'border-rose-200 ring-1 ring-rose-100' : ''
                       }`}
                     >
                       <div className="flex items-start justify-between gap-3">
@@ -488,11 +493,12 @@ export function App() {
                           <p className="font-mono text-xs text-slate-500 mt-0.5">{t.id}</p>
                         </div>
                         <div className="flex items-center gap-2">
-                          <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700">
+                          <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700 ring-1 ring-inset ring-slate-200/80">
                             {t.planTier}
                           </span>
                           {overQuota && (
-                            <span className="rounded-full bg-rose-100 px-2.5 py-0.5 text-[11px] font-semibold text-rose-700">
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-2.5 py-0.5 text-[11px] font-semibold text-rose-800 ring-1 ring-inset ring-rose-600/25">
+                              <span className="h-1.5 w-1.5 rounded-full bg-rose-600" />
                               Quota Full
                             </span>
                           )}
@@ -536,7 +542,7 @@ export function App() {
               </section>
 
               {/* Tenant Quota Directory Table */}
-              <section className="rounded-2xl border border-slate-200/90 bg-white shadow-sm overflow-hidden">
+              <section className="saas-card overflow-hidden">
                 <div className="border-b border-slate-200/80 px-5 py-4">
                   <h2 className="text-sm font-semibold text-slate-900">Tenant Quota Directory</h2>
                   <p className="text-xs text-slate-500 mt-0.5">
@@ -576,9 +582,15 @@ export function App() {
                             </td>
                             <td className="px-4 py-3.5">
                               {over ? (
-                                <span className="rounded-full bg-rose-100 px-2.5 py-0.5 font-semibold text-rose-700">Limit Reached</span>
+                                <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-2.5 py-0.5 text-[11px] font-semibold text-rose-800 ring-1 ring-inset ring-rose-600/25">
+                                  <span className="h-1.5 w-1.5 rounded-full bg-rose-600" />
+                                  Limit Reached
+                                </span>
                               ) : (
-                                <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 font-semibold text-emerald-700">Active</span>
+                                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800 ring-1 ring-inset ring-emerald-600/25">
+                                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
+                                  Active
+                                </span>
                               )}
                             </td>
                             <td className="px-5 py-3.5 text-right">
@@ -609,8 +621,8 @@ export function App() {
                   return (
                     <div
                       key={rule.id}
-                      className={`rounded-2xl border bg-white p-5 shadow-sm transition flex flex-col justify-between gap-4 ${
-                        active ? 'border-indigo-500 ring-2 ring-indigo-500/15' : 'border-slate-200/90'
+                      className={`saas-card saas-card-hover p-5 flex flex-col justify-between gap-4 ${
+                        active ? 'border-indigo-500 ring-2 ring-indigo-500/15' : ''
                       }`}
                     >
                       <div>
@@ -632,7 +644,7 @@ export function App() {
                           onClick={() => setSelectedRuleId(rule.id)}
                           className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                             active
-                              ? 'bg-indigo-600 text-white'
+                              ? 'btn-primary'
                               : 'border border-slate-200 bg-slate-50 text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 hover:border-indigo-200'
                           }`}
                         >
@@ -646,7 +658,7 @@ export function App() {
               </div>
 
               {/* Interactive Policy Inspector */}
-              <section className="rounded-2xl border border-slate-200/90 bg-white shadow-sm overflow-hidden">
+              <section className="saas-card overflow-hidden">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 bg-slate-50/80 px-5 py-4">
                   <div>
                     <h3 className="text-sm font-bold text-slate-900">{activeRule.name} — Policy Details</h3>
@@ -711,21 +723,21 @@ export function App() {
                 </div>
               </section>
 
-              <div className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-sm space-y-3">
+              <div className="saas-card p-5 space-y-3">
                 <div className="flex items-center gap-2">
                   <Lock className="h-4 w-4 text-indigo-600" />
                   <h3 className="text-sm font-bold text-slate-900">Data Privacy &amp; Reliability Controls</h3>
                 </div>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 text-xs text-slate-600">
-                  <div className="rounded-xl bg-slate-50 border border-slate-200/80 p-3.5">
+                  <div className="rounded-xl bg-[#f6f8fb] border border-slate-200/80 p-3.5">
                     <div className="font-semibold text-slate-900 mb-1">PII Log Masking</div>
                     All phone numbers (<code>+60****5678</code>), emails (<code>a***@example.com</code>), and OTP digits are masked before logging or persisting to <code>provider_notification_logs</code>.
                   </div>
-                  <div className="rounded-xl bg-slate-50 border border-slate-200/80 p-3.5">
+                  <div className="rounded-xl bg-[#f6f8fb] border border-slate-200/80 p-3.5">
                     <div className="font-semibold text-slate-900 mb-1">Idempotency Guard</div>
                     Deterministic key <code>campaignId:recipientId:channel</code> with DB unique constraints ensures zero duplicate sends even after crashes or retries.
                   </div>
-                  <div className="rounded-xl bg-slate-50 border border-slate-200/80 p-3.5">
+                  <div className="rounded-xl bg-[#f6f8fb] border border-slate-200/80 p-3.5">
                     <div className="font-semibold text-slate-900 mb-1">Transactional Outbox</div>
                     Domain events commit atomically with campaign creation before the scheduler dispatches jobs into the 4 bounded partition queues.
                   </div>

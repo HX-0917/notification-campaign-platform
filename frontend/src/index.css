@@ -4,10 +4,64 @@
 
 @layer base {
   body {
-    @apply bg-slate-50 text-slate-900 font-sans antialiased selection:bg-indigo-100 selection:text-indigo-900;
+    background-color: #f6f8fb;
+    @apply text-slate-900 font-sans antialiased selection:bg-indigo-100 selection:text-indigo-900;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    @apply outline-none ring-2 ring-indigo-500/40 ring-offset-1;
+  }
+}
+
+@layer components {
+  .saas-card {
+    @apply rounded-2xl border border-slate-200/80 bg-white;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.03);
+  }
+
+  .saas-card-hover {
+    @apply transition-all duration-200;
+  }
+
+  .saas-card-hover:hover {
+    border-color: rgba(148, 163, 184, 0.55);
+    box-shadow: 0 2px 4px rgba(15, 23, 42, 0.05), 0 8px 20px rgba(15, 23, 42, 0.05);
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center rounded-lg bg-gradient-to-b from-indigo-500 to-indigo-600 font-semibold text-white transition-all duration-150 hover:from-indigo-500 hover:to-indigo-700 active:scale-[0.985] disabled:opacity-50 disabled:pointer-events-none;
+    box-shadow: 0 1px 2px rgba(79, 70, 229, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  }
+
+  .sidebar-surface {
+    background-color: #0b1120;
+    background-image: radial-gradient(ellipse 80% 40% at 50% 0%, rgba(99, 102, 241, 0.16), transparent 70%);
   }
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Subtle, low-distraction scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.28);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.45);
 }

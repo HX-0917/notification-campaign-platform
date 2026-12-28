@@ -139,7 +139,7 @@ export function CreateCampaignModal({ open, onClose }: CreateCampaignModalProps)
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 backdrop-blur-sm p-4">
       <form
         onSubmit={handleSubmit}
-        className="flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl border border-slate-200"
+        className="flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl border border-slate-200/90"
       >
         {/* Sticky Header */}
         <div className="flex shrink-0 items-center justify-between border-b border-slate-200 bg-white px-6 py-4">
@@ -467,7 +467,7 @@ export function CreateCampaignModal({ open, onClose }: CreateCampaignModalProps)
             <button
               type="submit"
               disabled={mutation.isPending}
-              className="rounded-lg bg-indigo-600 px-5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-indigo-700 disabled:opacity-50"
+              className="btn-primary px-5 py-2 text-xs"
             >
               {mutation.isPending ? 'Launching...' : 'Launch Campaign'}
             </button>

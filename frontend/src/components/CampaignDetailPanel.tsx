@@ -66,7 +66,7 @@ export function CampaignDetailPanel({
 
   if (!campaignId) {
     return (
-      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200/90 bg-white px-5 py-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+      <div className="saas-card flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3.5">
           <div className="rounded-xl bg-indigo-50 p-2.5 text-indigo-600 shrink-0">
             <Activity className="h-5 w-5" />
@@ -93,7 +93,7 @@ export function CampaignDetailPanel({
 
   if (isLoading) {
     return (
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 space-y-4">
+      <div className="saas-card p-6 space-y-4">
         <div className="h-7 w-64 animate-pulse rounded-lg bg-slate-100" />
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {[...Array(4)].map((_, i) => (
@@ -117,7 +117,7 @@ export function CampaignDetailPanel({
   const totalErrors = data.errorBreakdown.reduce((sum, item) => sum + item.count, 0);
 
   return (
-    <div className="space-y-5 rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm">
+    <div className="saas-card space-y-5 p-6">
       <div className="flex flex-col gap-4 border-b border-slate-200/80 pb-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex flex-wrap items-center gap-2.5">
@@ -223,30 +223,34 @@ export function CampaignDetailPanel({
           ) : (
             <div className="h-56 w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={data.deliveryRateSeries}>
+                <AreaChart data={data.deliveryRateSeries} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
                   <defs>
                     <linearGradient id="deliveryGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#4f46e5" stopOpacity={0.28} />
-                      <stop offset="95%" stopColor="#4f46e5" stopOpacity={0.02} />
+                      <stop offset="0%" stopColor="#4f46e5" stopOpacity={0.22} />
+                      <stop offset="95%" stopColor="#4f46e5" stopOpacity={0.01} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
-                  <XAxis dataKey="timeLabel" tick={{ fontSize: 11, fill: '#64748b' }} axisLine={{ stroke: '#e2e8f0' }} />
-                  <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: '#64748b' }} axisLine={{ stroke: '#e2e8f0' }} unit="%" />
+                  <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="#e2e8f0" />
+                  <XAxis dataKey="timeLabel" tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} />
+                  <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} unit="%" />
                   <Tooltip
                     contentStyle={{
                       borderRadius: '10px',
                       border: '1px solid #e2e8f0',
-                      boxShadow: '0 4px 12px rgba(15,23,42,0.08)',
-                      fontSize: '12px'
+                      backgroundColor: '#ffffff',
+                      boxShadow: '0 8px 24px rgba(15,23,42,0.10)',
+                      fontSize: '12px',
+                      color: '#0f172a'
                     }}
+                    labelStyle={{ fontWeight: 600, color: '#0f172a', marginBottom: '2px' }}
                   />
                   <Area
                     type="monotone"
                     dataKey="deliveryRatePct"
                     name="Delivery Rate %"
                     stroke="#4f46e5"
-                    strokeWidth={2.5}
+                    strokeWidth={2.25}
+                    activeDot={{ r: 5, strokeWidth: 2, stroke: '#ffffff', fill: '#4f46e5' }}
                     fillOpacity={1}
                     fill="url(#deliveryGrad)"
                   />
@@ -376,7 +380,8 @@ export function CampaignDetailPanel({
                       <td className="px-4 py-2 font-mono text-slate-800">{plog.maskedDestination}</td>
                       <td className="px-4 py-2 text-slate-600">{plog.messagePreview}</td>
                       <td className="px-4 py-2">
-                        <span className="rounded-md bg-emerald-50 border border-emerald-200/70 px-2 py-0.5 font-mono text-[11px] font-medium text-emerald-700">
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 ring-1 ring-inset ring-emerald-600/20 px-2 py-0.5 font-mono text-[11px] font-semibold text-emerald-800">
+                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
                           {plog.providerStatus}
                         </span>
                       </td>
