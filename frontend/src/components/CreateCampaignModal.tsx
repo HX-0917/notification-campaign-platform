@@ -24,6 +24,8 @@ interface CreateCampaignModalProps {
 export function CreateCampaignModal({ open, onClose }: CreateCampaignModalProps) {
   const queryClient = useQueryClient();
   const setSelectedCampaignId = useDashboardStore((s) => s.setSelectedCampaignId);
+  const setActiveView = useDashboardStore((s) => s.setActiveView);
+  const showToast = useDashboardStore((s) => s.showToast);
 
   const { data: tenants = [] } = useQuery({
     queryKey: ['tenants'],
@@ -62,6 +64,12 @@ export function CreateCampaignModal({ open, onClose }: CreateCampaignModalProps)
       queryClient.invalidateQueries({ queryKey: ['campaigns'] });
       queryClient.invalidateQueries({ queryKey: ['tenants'] });
       setSelectedCampaignId(res.campaignId);
+      setActiveView('campaigns');
+      showToast({
+        type: 'success',
+        title: `Campaign launched (${res.status})`,
+        description: `Queued ${res.totalRecipients.toLocaleString()} recipients • ${res.skippedByRules} skipped • ${res.delayedByDnd} delayed (DND)`
+      });
       setUploadProgress(0);
       setName('');
       setFile(null);

@@ -67,15 +67,19 @@ Connect to `127.0.0.1:3306` (`root`) in **MySQL Workbench**, refresh schemas, an
 
 ---
 
-### 2. Start the Web Operations Dashboard (Part 1 — React TypeScript)
+### 2. Web Operations Dashboard (Part 1 — React TypeScript)
+The production React dashboard is **pre-built and bundled inside `src/main/resources/static/`**.
+Simply start Spring Boot in IntelliJ IDEA and open **`http://localhost:8080/`** — no separate `npm run dev` command is needed!
+
+*(Optional — only for live frontend hot-reload while editing `frontend/src/`:)*
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
-Open **`http://localhost:5173`**.
+Open **`http://localhost:5173`** (proxied to `http://localhost:8080`).
 - Click **Create Campaign**, select a tenant, choose `EMAIL` / `SMS` / `PUSH`, click **Download Sample CSV**, preview rows, and launch!
-- Watch live WebSocket/polling updates as campaigns transition from `RUNNING` to `COMPLETED`, and inspect delivery rate graphs, error breakdowns, retry queues, and masked provider logs.
+- Watch live WebSocket/polling updates as campaigns transition from `RUNNING` to `COMPLETED`, and inspect delivery rate graphs, error breakdowns, retry queues, tenant quotas, compliance rules, and masked provider logs.
 
 ---
 
