@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
   AlertCircle,
@@ -23,6 +23,7 @@ import { fetchCampaigns, fetchSuppressionList, fetchTenants } from './api/campai
 import { CampaignDetailPanel } from './components/CampaignDetailPanel';
 import { CampaignListTable } from './components/CampaignListTable';
 import { CreateCampaignModal } from './components/CreateCampaignModal';
+import { DataState } from './components/DataState';
 import { ChannelBadge } from './components/StatusBadge';
 import { useCampaignWebSocket } from './hooks/useCampaignWebSocket';
 import { useDashboardStore, type ActiveView } from './store/useDashboardStore';
@@ -44,7 +45,7 @@ const COMPLIANCE_RULES: {
     name: 'Global Suppression',
     level: 'Recipient',
     action: 'SKIP',
-    ctaLabel: 'View Suppression List',
+    ctaLabel: 'Inspect suppression',
     badge: 'bg-amber-50 text-amber-800 ring-1 ring-inset ring-amber-600/25',
     reason: 'Opted-out recipients in suppression_list are skipped without failing the campaign.',
     policyDetails: [
@@ -58,7 +59,7 @@ const COMPLIANCE_RULES: {
     name: 'DND Quiet Hours',
     level: 'Channel',
     action: 'DELAY',
-    ctaLabel: 'View Policy Rules',
+    ctaLabel: 'Inspect quiet hours',
     badge: 'bg-purple-50 text-purple-800 ring-1 ring-inset ring-purple-600/25',
     reason: 'SMS & Push held between 10:00 PM and 8:00 AM recipient local time (unless Transactional OTP).',
     policyDetails: [
@@ -72,7 +73,7 @@ const COMPLIANCE_RULES: {
     name: 'Tenant Credit Check',
     level: 'Tenant',
     action: 'REJECT',
-    ctaLabel: 'View Quota Policy',
+    ctaLabel: 'Inspect quota policy',
     badge: 'bg-rose-50 text-rose-800 ring-1 ring-inset ring-rose-600/25',
     reason: 'Rejects campaign creation (HTTP 422) when monthly campaign or message quota is exceeded.',
     policyDetails: [
@@ -86,7 +87,7 @@ const COMPLIANCE_RULES: {
     name: 'Message Deduplication',
     level: 'Campaign',
     action: 'DISCARD',
-    ctaLabel: 'View Dedup Policy',
+    ctaLabel: 'Inspect deduplication',
     badge: 'bg-slate-100 text-slate-800 ring-1 ring-inset ring-slate-300/80',
     reason: 'Exact message hash sent for the same tenant & channel within the last 5 minutes is blocked.',
     policyDetails: [
@@ -115,6 +116,7 @@ export function App() {
   } = useDashboardStore();
 
   const [selectedRuleId, setSelectedRuleId] = useState<RuleId>('suppression');
+  const ruleInspector = useRef<HTMLElement>(null);
 
   useEffect(() => {
     if (!toast) return;
@@ -122,19 +124,19 @@ export function App() {
     return () => clearTimeout(timer);
   }, [toast, clearToast]);
 
-  const { data: overview } = useQuery({
+  const { data: overview, isLoading: overviewLoading, isError: overviewError, refetch: refetchOverview } = useQuery({
     queryKey: ['campaigns', 'overview'],
     queryFn: () => fetchCampaigns({ page: 0, size: 50 }),
     refetchInterval: 4000
   });
 
-  const { data: tenants = [] } = useQuery({
+  const { data: tenants = [], isLoading: tenantsLoading, isError: tenantsError, refetch: refetchTenants } = useQuery({
     queryKey: ['tenants'],
     queryFn: fetchTenants,
     refetchInterval: 8000
   });
 
-  const { data: suppressionList = [] } = useQuery({
+  const { data: suppressionList = [], isLoading: suppressionLoading, isError: suppressionError, refetch: refetchSuppression } = useQuery({
     queryKey: ['suppression-list'],
     queryFn: fetchSuppressionList,
     enabled: activeView === 'compliance'
@@ -155,23 +157,23 @@ export function App() {
   const activeRule = COMPLIANCE_RULES.find((r) => r.id === selectedRuleId) ?? COMPLIANCE_RULES[0];
 
   const navItems: { id: ActiveView; label: string; icon: typeof LayoutDashboard }[] = [
-    { id: 'campaigns', label: 'Campaigns & Telemetry', icon: LayoutDashboard },
+    { id: 'campaigns', label: 'Campaign Dashboard', icon: LayoutDashboard },
     { id: 'tenants', label: 'Tenants & Quotas', icon: Building2 },
     { id: 'compliance', label: 'Compliance & Rules', icon: ShieldCheck }
   ];
 
   const pageMeta: Record<ActiveView, { title: string; subtitle: string }> = {
     campaigns: {
-      title: 'Campaigns & Telemetry',
-      subtitle: 'Orchestrate multi-tenant Email, SMS & Push campaigns with live delivery monitoring'
+      title: 'Campaign Dashboard',
+      subtitle: 'Monitor delivery and manage campaigns across channels.'
     },
     tenants: {
       title: 'Tenants & Quotas',
-      subtitle: 'Multi-tenant isolation tiers, monthly billing limits, and active message utilization'
+      subtitle: 'Review monthly usage and available capacity for each tenant.'
     },
     compliance: {
-      title: 'Compliance & Guardrails',
-      subtitle: 'Rule Engine policies, live suppression list, rate limiting, and GDPR/SOC2 masking'
+      title: 'Compliance & Rules',
+      subtitle: 'Explore campaign policies and recipient suppression records.'
     }
   };
 
@@ -190,7 +192,7 @@ export function App() {
           <div>
             <div className="text-sm font-bold tracking-tight text-white">NotifyOps</div>
             <div className="text-[10px] font-medium uppercase tracking-wider text-indigo-300/90">
-              Enterprise Console
+              Operations Console
             </div>
           </div>
         </div>
@@ -228,6 +230,7 @@ export function App() {
             <button
               key={item.id}
               type="button"
+              aria-current={active ? 'page' : undefined}
               onClick={() => setActiveView(item.id)}
               className={`relative flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-150 ${
                 active
@@ -292,17 +295,14 @@ export function App() {
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(true)}
+                aria-label="Open navigation"
+                aria-expanded={isMobileMenuOpen}
                 className="lg:hidden rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-50"
               >
                 <Menu className="h-4 w-4" />
               </button>
               <div className="min-w-0">
-                <h1 className="text-base font-bold tracking-tight text-slate-900 truncate">
-                  {pageMeta[activeView].title}
-                </h1>
-                <p className="text-xs text-slate-500 truncate">
-                  {pageMeta[activeView].subtitle}
-                </p>
+                <span className="text-sm font-semibold text-slate-700">Operations workspace</span>
               </div>
             </div>
 
@@ -332,10 +332,16 @@ export function App() {
 
         {/* Main Workspace */}
         <main className="mx-auto w-full max-w-7xl flex-1 space-y-5 px-4 py-6 sm:px-6 lg:px-8">
+          <div className="pb-1">
+            <p className="mb-1 text-xs font-semibold uppercase tracking-widest text-indigo-600">Workspace</p>
+            <h1 className="text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">{pageMeta[activeView].title}</h1>
+            <p className="mt-1 text-sm text-slate-600">{pageMeta[activeView].subtitle}</p>
+          </div>
           {activeView === 'campaigns' && (
             <>
+              <DataState loading={overviewLoading} error={overviewError} onRetry={refetchOverview} label="campaign overview" />
               {/* KPI Strip */}
-              <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              {!overviewLoading && !overviewError && <section className="grid grid-cols-2 gap-3 xl:grid-cols-4">
                 <div className="saas-card saas-card-hover p-5">
                   <div className="flex items-center justify-between text-xs font-medium text-slate-500">
                     <span>Total Campaigns</span>
@@ -346,7 +352,7 @@ export function App() {
                   <div className="mt-2.5 text-2xl font-bold tracking-tight text-slate-900 tabular-nums">
                     {overview?.totalElements ?? 0}
                   </div>
-                  <p className="mt-1 text-xs text-slate-500">{runningCount} currently active</p>
+                  <p className="mt-1 text-xs text-slate-500">{runningCount} running in latest 50</p>
                 </div>
 
                 <div className="saas-card saas-card-hover p-5">
@@ -360,13 +366,13 @@ export function App() {
                     {totalSent.toLocaleString()}
                   </div>
                   <p className="mt-1 text-xs text-slate-500 tabular-nums">
-                    of {totalRecipients.toLocaleString()} total recipients
+                    of {totalRecipients.toLocaleString()} recipients in latest 50
                   </p>
                 </div>
 
                 <div className="saas-card saas-card-hover p-5">
                   <div className="flex items-center justify-between text-xs font-medium text-slate-500">
-                    <span>Platform Delivery Rate</span>
+                    <span>Delivery Rate</span>
                     <span className="rounded-lg bg-sky-50 p-1.5 text-sky-600 ring-1 ring-inset ring-sky-600/10">
                       <Radio className="h-4 w-4" />
                     </span>
@@ -374,7 +380,7 @@ export function App() {
                   <div className="mt-2.5 text-2xl font-bold tracking-tight text-slate-900 tabular-nums">
                     {globalRate.toFixed(1)}%
                   </div>
-                  <p className="mt-1 text-xs text-slate-500">Email • SMS • Push channels</p>
+                  <p className="mt-1 text-xs text-slate-500">Sent / recipients in latest 50</p>
                 </div>
 
                 <div className="saas-card saas-card-hover p-5">
@@ -387,7 +393,7 @@ export function App() {
                   <div className="mt-2.5 text-2xl font-bold tracking-tight text-slate-900 tabular-nums">100 req/min</div>
                   <p className="mt-1 text-xs text-slate-500">Token Bucket + Suppression + DND</p>
                 </div>
-              </section>
+              </section>}
 
               <CampaignListTable />
 
@@ -399,18 +405,15 @@ export function App() {
               {/* System Health Overview */}
               <section className="saas-card p-5">
                 <div className="flex items-center justify-between mb-3.5">
-                  <h2 className="text-sm font-semibold text-slate-900">System Health Overview</h2>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800 ring-1 ring-inset ring-emerald-600/20">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
-                    All Subsystems Operational
-                  </span>
+                  <h2 className="text-sm font-semibold text-slate-900">Platform Configuration</h2>
+                  <span className="text-xs text-slate-500">Configuration reference</span>
                 </div>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 text-xs">
                   <div className="flex items-start gap-3 rounded-xl bg-[#f6f8fb] border border-slate-200/70 p-3.5">
                     <Database className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
                     <div>
                       <div className="font-semibold text-slate-900">MySQL 8 + Flyway</div>
-                      <div className="text-slate-500 mt-0.5">Schema v3 • 8 tables healthy</div>
+                      <div className="text-slate-500 mt-0.5">Persistence and migrations</div>
                     </div>
                   </div>
                   <div className="flex items-start gap-3 rounded-xl bg-[#f6f8fb] border border-slate-200/70 p-3.5">
@@ -441,6 +444,9 @@ export function App() {
 
           {activeView === 'tenants' && (
             <div className="space-y-5">
+              <DataState loading={tenantsLoading} error={tenantsError} onRetry={refetchTenants} label="tenants" />
+              {!tenantsLoading && !tenantsError && tenants.length === 0 && <p className="saas-card p-6 text-sm text-slate-600">No tenants are available.</p>}
+              {!tenantsLoading && !tenantsError && <>
               {/* Summary KPI Strip */}
               <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <div className="saas-card saas-card-hover p-5">
@@ -536,6 +542,10 @@ export function App() {
                           </div>
                         </div>
                       </div>
+                      <button type="button" onClick={() => handleViewTenantCampaigns(t.id)}
+                        className="inline-flex items-center gap-2 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-100">
+                        View campaigns <ArrowRight className="h-3.5 w-3.5" />
+                      </button>
                     </div>
                   );
                 })}
@@ -610,6 +620,7 @@ export function App() {
                   </table>
                 </div>
               </section>
+              </>}
             </div>
           )}
 
@@ -638,10 +649,14 @@ export function App() {
                         <p className="text-xs text-slate-600 leading-relaxed">{rule.reason}</p>
                       </div>
                       <div className="flex items-center justify-between border-t border-slate-100 pt-3">
-                        <span className="text-[11px] text-emerald-700 font-semibold">Enforced in RuleEngine</span>
+                        <span className="text-[11px] text-slate-500 font-semibold">{rule.level} policy</span>
                         <button
                           type="button"
-                          onClick={() => setSelectedRuleId(rule.id)}
+                          aria-pressed={active}
+                          onClick={() => {
+                            setSelectedRuleId(rule.id);
+                            ruleInspector.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                          }}
                           className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                             active
                               ? 'btn-primary'
@@ -658,12 +673,12 @@ export function App() {
               </div>
 
               {/* Interactive Policy Inspector */}
-              <section className="saas-card overflow-hidden">
+              <section ref={ruleInspector} className="saas-card overflow-hidden scroll-mt-20">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 bg-slate-50/80 px-5 py-4">
                   <div>
                     <h3 className="text-sm font-bold text-slate-900">{activeRule.name} — Policy Details</h3>
                     <p className="text-xs text-slate-500 mt-0.5">
-                      Live enforcement rules &amp; database records
+                      Policy reference and available records
                     </p>
                   </div>
                   <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${activeRule.badge}`}>
@@ -686,7 +701,8 @@ export function App() {
                       <div className="bg-slate-50 px-4 py-2 text-[11px] font-semibold text-slate-700 border-b border-slate-200">
                         Live Global Suppression List ({suppressionList.length} records from MySQL)
                       </div>
-                      <div className="overflow-x-auto">
+                      <DataState loading={suppressionLoading} error={suppressionError} onRetry={refetchSuppression} label="suppression records" />
+                      {!suppressionLoading && !suppressionError && <div className="overflow-x-auto">
                         <table className="w-full text-left text-xs">
                           <thead className="bg-slate-50/70 text-slate-500 border-b border-slate-200">
                             <tr>
@@ -717,7 +733,7 @@ export function App() {
                             )}
                           </tbody>
                         </table>
-                      </div>
+                      </div>}
                     </div>
                   )}
                 </div>

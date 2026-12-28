@@ -34,7 +34,7 @@ export function CampaignDetailPanel({
   const setSelectedCampaignId = useDashboardStore((s) => s.setSelectedCampaignId);
   const [activeTab, setActiveTab] = useState<'jobs' | 'logs'>('jobs');
 
-  const { data, isLoading, isError } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['campaign', campaignId],
     queryFn: () => fetchCampaignDetail(campaignId!),
     enabled: Boolean(campaignId),
@@ -107,8 +107,9 @@ export function CampaignDetailPanel({
 
   if (isError || !data) {
     return (
-      <div className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-700">
-        Failed to load campaign operational metrics.
+      <div role="alert" className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-700">
+        <p>Could not load campaign delivery details.</p>
+        <button type="button" onClick={() => refetch()} className="mt-3 rounded-lg border border-rose-300 bg-white px-3 py-2 font-semibold">Retry</button>
       </div>
     );
   }
@@ -125,7 +126,7 @@ export function CampaignDetailPanel({
             <CampaignStatusBadge status={campaign.status} />
             <ChannelBadge channel={campaign.channel} />
           </div>
-          <p className="mt-1 text-xs text-slate-500 font-mono">
+          <p className="mt-1 break-all text-xs text-slate-500 font-mono">
             {campaign.id} • Tenant: <span className="text-slate-700 font-medium">{campaign.tenantId}</span>
           </p>
         </div>
@@ -163,7 +164,7 @@ export function CampaignDetailPanel({
             {data.deliveryRatePct.toFixed(1)}%
           </div>
           <div className="mt-1 text-[11px] text-slate-500 tabular-nums">
-            {campaign.sentCount + campaign.failedCount + campaign.skippedCount}/{campaign.totalRecipients} processed •{' '}
+            {campaign.sentCount + campaign.failedCount + campaign.skippedCount}/{campaign.totalRecipients} processed ·{' '}
             {campaign.skippedCount} skipped{campaign.delayedCount > 0 ? ` • ${campaign.delayedCount} DND` : ''}
           </div>
         </div>
@@ -204,7 +205,7 @@ export function CampaignDetailPanel({
             {data.activeQueueBacklog}
           </div>
           <div className="mt-1 text-[11px] text-slate-500 tabular-nums">
-            {campaign.pendingCount} pending in this campaign
+            {campaign.pendingCount} pending in this campaign, including delayed jobs
           </div>
         </div>
       </div>
@@ -380,8 +381,7 @@ export function CampaignDetailPanel({
                       <td className="px-4 py-2 font-mono text-slate-800">{plog.maskedDestination}</td>
                       <td className="px-4 py-2 text-slate-600">{plog.messagePreview}</td>
                       <td className="px-4 py-2">
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 ring-1 ring-inset ring-emerald-600/20 px-2 py-0.5 font-mono text-[11px] font-semibold text-emerald-800">
-                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
+                        <span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 font-mono text-[11px] font-semibold ${plog.providerStatus === 'SENT' || plog.providerStatus === 'SUCCESS' ? 'bg-emerald-50 text-emerald-800' : 'bg-slate-100 text-slate-700'}`}>
                           {plog.providerStatus}
                         </span>
                       </td>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   AlertCircle,
@@ -27,7 +27,7 @@ export function CreateCampaignModal({ open, onClose }: CreateCampaignModalProps)
   const setActiveView = useDashboardStore((s) => s.setActiveView);
   const showToast = useDashboardStore((s) => s.showToast);
 
-  const { data: tenants = [] } = useQuery({
+  const { data: tenants = [], isLoading: tenantsLoading, isError: tenantsError, refetch: refetchTenants } = useQuery({
     queryKey: ['tenants'],
     queryFn: fetchTenants
   });
@@ -43,6 +43,20 @@ export function CreateCampaignModal({ open, onClose }: CreateCampaignModalProps)
   const [csvValidation, setCsvValidation] = useState<CsvValidationResult | null>(null);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [validating, setValidating] = useState(false);
+  const dialogRef = useRef<HTMLFormElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.activeElement as HTMLElement | null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    dialogRef.current?.focus();
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      previous?.focus();
+    };
+  }, [open]);
 
   useEffect(() => {
     if (tenants.length > 0 && !tenants.some((t) => t.id === tenantId)) {
@@ -51,11 +65,17 @@ export function CreateCampaignModal({ open, onClose }: CreateCampaignModalProps)
   }, [tenants, tenantId]);
 
   useEffect(() => {
-    if (file) {
-      validateAndPreviewCsv(file, channel).then(setCsvValidation);
-    } else {
-      setCsvValidation(null);
-    }
+    let current = true;
+    setCsvValidation(null);
+    setValidating(Boolean(file));
+    if (file) validateAndPreviewCsv(file, channel)
+      .then((result) => { if (current) setCsvValidation(result); })
+      .catch(() => {
+        if (current) setCsvValidation({ valid: false, errors: ['Could not read this file. Choose it again.'],
+          previewRows: [], sampledRowsCount: 0, estimatedTotalRows: 0, isSample: false });
+      })
+      .finally(() => { if (current) setValidating(false); });
+    return () => { current = false; };
   }, [file, channel]);
 
   const mutation = useMutation({
@@ -103,11 +123,19 @@ export function CreateCampaignModal({ open, onClose }: CreateCampaignModalProps)
       setSubmitError('Campaign name is required.');
       return;
     }
+    if (!tenantId || !tenants.some((tenant) => tenant.id === tenantId)) {
+      setSubmitError('Select an available tenant.');
+      return;
+    }
+    if (!messageTemplate.trim()) {
+      setSubmitError('Enter a message template.');
+      return;
+    }
     if (!file) {
       setSubmitError('Please upload a recipient CSV file.');
       return;
     }
-    if (csvValidation && !csvValidation.valid) {
+    if (validating || !csvValidation || !csvValidation.valid) {
       setSubmitError('Please fix the CSV validation errors before submitting.');
       return;
     }
@@ -118,9 +146,15 @@ export function CreateCampaignModal({ open, onClose }: CreateCampaignModalProps)
         setSubmitError('Please pick a scheduled date and time.');
         return;
       }
-      scheduledIso = new Date(scheduledLocal).toISOString();
+      const date = new Date(scheduledLocal);
+      if (!Number.isFinite(date.getTime()) || date.getTime() <= Date.now()) {
+        setSubmitError('Choose a date and time in the future.');
+        return;
+      }
+      scheduledIso = date.toISOString();
     }
 
+    setUploadProgress(0);
     mutation.mutate({
       tenantId,
       name: name.trim(),
@@ -138,20 +172,42 @@ export function CreateCampaignModal({ open, onClose }: CreateCampaignModalProps)
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 backdrop-blur-sm p-4">
       <form
+        ref={dialogRef}
+        tabIndex={-1}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="create-campaign-title"
+        onKeyDown={(event) => {
+          if (event.key === 'Escape' && !mutation.isPending) onClose();
+          if (event.key === 'Tab') {
+            const elements = Array.from(dialogRef.current?.querySelectorAll<HTMLElement>(
+              'button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href]'
+            ) ?? []).filter((element) => element.getClientRects().length > 0);
+            const first = elements[0];
+            const last = elements[elements.length - 1];
+            if (event.shiftKey && (document.activeElement === first || document.activeElement === dialogRef.current)) {
+              event.preventDefault(); last?.focus();
+            } else if (!event.shiftKey && document.activeElement === last) {
+              event.preventDefault(); first?.focus();
+            }
+          }
+        }}
         onSubmit={handleSubmit}
         className="flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl border border-slate-200/90"
       >
         {/* Sticky Header */}
-        <div className="flex shrink-0 items-center justify-between border-b border-slate-200 bg-white px-6 py-4">
+      <div className="flex shrink-0 items-center justify-between border-b border-slate-200 bg-white px-6 py-4">
           <div>
-            <h2 className="text-base font-bold text-slate-900">Launch Notification Campaign</h2>
+            <h2 id="create-campaign-title" className="text-lg font-bold text-slate-900">Create campaign</h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Streaming CSV ingestion with compliance rules &amp; async worker dispatch
+              Set the audience, message and send time.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
+            disabled={mutation.isPending}
+            aria-label="Close create campaign"
             className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
           >
             <X className="h-5 w-5" />
@@ -161,7 +217,7 @@ export function CreateCampaignModal({ open, onClose }: CreateCampaignModalProps)
         {/* Scrollable Body */}
         <div className="flex-1 overflow-y-auto space-y-5 px-6 py-5">
           {submitError && (
-            <div className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">
+            <div role="alert" className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">
               <AlertCircle className="h-4 w-4 shrink-0 text-rose-500 mt-0.5" />
               <div>
                 <p className="text-xs font-semibold">Unable to launch campaign</p>
@@ -183,10 +239,12 @@ export function CreateCampaignModal({ open, onClose }: CreateCampaignModalProps)
 
             <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label htmlFor="campaign-tenant" className="block text-xs font-semibold text-slate-700 mb-1">
                   Tenant
                 </label>
                 <select
+                  id="campaign-tenant"
+                  disabled={tenantsLoading || tenantsError || tenants.length === 0}
                   value={tenantId}
                   onChange={(e) => setTenantId(e.target.value)}
                   className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
@@ -197,6 +255,9 @@ export function CreateCampaignModal({ open, onClose }: CreateCampaignModalProps)
                     </option>
                   ))}
                 </select>
+                {tenantsLoading && <p role="status" className="mt-1 text-xs text-slate-500">Loading tenants…</p>}
+                {tenantsError && <p role="alert" className="mt-1 text-xs text-rose-700">Could not load tenants. <button type="button" onClick={() => refetchTenants()} className="underline">Retry</button></p>}
+                {!tenantsLoading && !tenantsError && tenants.length === 0 && <p className="mt-1 text-xs text-slate-500">No tenants available.</p>}
                 {selectedTenant && (
                   <p className="mt-1 text-[11px] text-slate-500 tabular-nums">
                     {selectedTenant.planTier} •{' '}
@@ -207,10 +268,11 @@ export function CreateCampaignModal({ open, onClose }: CreateCampaignModalProps)
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label htmlFor="campaign-name" className="block text-xs font-semibold text-slate-700 mb-1">
                   Campaign Name
                 </label>
                 <input
+                  id="campaign-name"
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
@@ -236,6 +298,7 @@ export function CreateCampaignModal({ open, onClose }: CreateCampaignModalProps)
                     <button
                       key={item.id}
                       type="button"
+                      aria-pressed={active}
                       onClick={() => setChannel(item.id)}
                       className={`flex items-center gap-2.5 rounded-lg border bg-white px-3 py-2 text-left transition ${
                         active
@@ -283,8 +346,10 @@ export function CreateCampaignModal({ open, onClose }: CreateCampaignModalProps)
               </div>
             </div>
 
+            <label htmlFor="campaign-message" className="block text-xs font-semibold text-slate-700">Message template</label>
             <textarea
-              rows={2}
+              id="campaign-message"
+              rows={3}
               value={messageTemplate}
               onChange={(e) => setMessageTemplate(e.target.value)}
               className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
@@ -329,6 +394,7 @@ export function CreateCampaignModal({ open, onClose }: CreateCampaignModalProps)
               <div className="flex rounded-lg border border-slate-200 p-1 bg-white">
                 <button
                   type="button"
+                  aria-pressed={scheduleMode === 'now'}
                   onClick={() => setScheduleMode('now')}
                   className={`flex-1 rounded-md py-1.5 text-xs font-semibold transition ${
                     scheduleMode === 'now' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-500 hover:text-slate-800'
@@ -338,6 +404,7 @@ export function CreateCampaignModal({ open, onClose }: CreateCampaignModalProps)
                 </button>
                 <button
                   type="button"
+                  aria-pressed={scheduleMode === 'scheduled'}
                   onClick={() => setScheduleMode('scheduled')}
                   className={`flex-1 rounded-md py-1.5 text-xs font-semibold transition ${
                     scheduleMode === 'scheduled' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-500 hover:text-slate-800'
@@ -348,12 +415,15 @@ export function CreateCampaignModal({ open, onClose }: CreateCampaignModalProps)
               </div>
 
               {scheduleMode === 'scheduled' && (
-                <input
+                <label className="space-y-1 text-xs font-medium text-slate-700">
+                  <span>Send time ({Intl.DateTimeFormat().resolvedOptions().timeZone})</span>
+                  <input
                   type="datetime-local"
                   value={scheduledLocal}
                   onChange={(e) => setScheduledLocal(e.target.value)}
                   className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none"
-                />
+                  />
+                </label>
               )}
             </div>
 
@@ -367,25 +437,31 @@ export function CreateCampaignModal({ open, onClose }: CreateCampaignModalProps)
                 </div>
                 <div className="text-[11px] text-slate-500 mt-0.5">
                   {file
-                    ? `${(file.size / 1024).toFixed(1)} KB • Validated client-side & streamed on server`
+                    ? `${(file.size / 1024).toFixed(1)} KB • Choose another file to replace`
                     : 'Format: recipientId,email,phone[,timezone]'}
                 </div>
               </div>
               <input
                 type="file"
                 accept=".csv,text/csv"
-                className="hidden"
-                onChange={(e) => setFile(e.target.files?.[0] || null)}
+                className="sr-only"
+                onChange={(e) => {
+                  setFile(e.target.files?.[0] || null);
+                  e.target.value = '';
+                }}
               />
             </label>
 
+            {validating && <p role="status" className="text-xs text-slate-600">Checking CSV…</p>}
             {csvValidation && (
-              <div className="space-y-2.5">
+              <div className="space-y-2.5" aria-live="polite">
                 {csvValidation.valid ? (
                   <div className="flex items-center gap-2 rounded-lg bg-emerald-50 px-3 py-2 text-xs text-emerald-700 border border-emerald-200">
                     <CheckCircle2 className="h-4 w-4 shrink-0" />
                     <span>
-                      CSV validated • ~{csvValidation.estimatedTotalRows.toLocaleString()} recipient(s) detected
+                      {csvValidation.isSample
+                        ? `Sample checked • approximately ${csvValidation.estimatedTotalRows.toLocaleString()} recipients. Server will validate the full file.`
+                        : `CSV checked • ${csvValidation.estimatedTotalRows.toLocaleString()} recipients`}
                     </span>
                   </div>
                 ) : (
@@ -437,7 +513,7 @@ export function CreateCampaignModal({ open, onClose }: CreateCampaignModalProps)
             {mutation.isPending && (
               <div className="space-y-1">
                 <div className="flex justify-between text-xs font-medium text-slate-600">
-                  <span>Uploading &amp; streaming CSV to backend...</span>
+                  <span role="status">{uploadProgress >= 100 ? 'Processing CSV on server…' : 'Uploading CSV…'}</span>
                   <span className="tabular-nums">{uploadProgress}%</span>
                 </div>
                 <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200">
@@ -460,13 +536,14 @@ export function CreateCampaignModal({ open, onClose }: CreateCampaignModalProps)
             <button
               type="button"
               onClick={onClose}
+              disabled={mutation.isPending}
               className="rounded-lg border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
             >
               Cancel
             </button>
             <button
               type="submit"
-              disabled={mutation.isPending}
+              disabled={mutation.isPending || validating || !csvValidation?.valid || tenantsLoading || tenantsError || !tenants.length}
               className="btn-primary px-5 py-2 text-xs"
             >
               {mutation.isPending ? 'Launching...' : 'Launch Campaign'}

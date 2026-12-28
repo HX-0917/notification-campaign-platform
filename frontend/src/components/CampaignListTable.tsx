@@ -11,6 +11,7 @@ import { fetchCampaigns, fetchTenants } from '../api/campaigns';
 import { useDashboardStore } from '../store/useDashboardStore';
 import type { CampaignStatus, Channel } from '../types/campaign';
 import { CampaignStatusBadge, ChannelBadge } from './StatusBadge';
+import { DeliveryProgress } from './DeliveryProgress';
 
 export function CampaignListTable() {
   const {
@@ -71,6 +72,7 @@ export function CampaignListTable() {
               <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
               <input
                 type="text"
+                aria-label="Search campaigns"
                 value={search}
                 onChange={(e) => setFilter({ search: e.target.value })}
                 placeholder="Search ID, name, tenant..."
@@ -79,6 +81,7 @@ export function CampaignListTable() {
             </div>
 
             <select
+              aria-label="Filter by tenant"
               value={tenantId}
               onChange={(e) => setFilter({ tenantId: e.target.value })}
               className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/15"
@@ -92,6 +95,7 @@ export function CampaignListTable() {
             </select>
 
             <select
+              aria-label="Filter by channel"
               value={channel}
               onChange={(e) => setFilter({ channel: e.target.value as Channel | '' })}
               className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/15"
@@ -103,6 +107,7 @@ export function CampaignListTable() {
             </select>
 
             <select
+              aria-label="Filter by status"
               value={status}
               onChange={(e) => setFilter({ status: e.target.value as CampaignStatus | '' })}
               className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/15"
@@ -172,7 +177,25 @@ export function CampaignListTable() {
         </div>
       ) : (
         <>
-          <div className="overflow-x-auto">
+          <div className="divide-y divide-slate-200 lg:hidden">
+            {campaigns.map((c) => (
+              <article key={c.id} className={`space-y-3 p-4 ${selectedCampaignId === c.id ? 'bg-indigo-50/60' : ''}`}>
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <h3 className="font-semibold text-slate-900">{c.name}</h3>
+                    <p className="mt-1 text-xs text-slate-500">{c.tenantId}</p>
+                  </div>
+                  <CampaignStatusBadge status={c.status} />
+                </div>
+                <ChannelBadge channel={c.channel} />
+                <DeliveryProgress campaign={c} />
+                {c.status === 'SCHEDULED' && c.scheduledAt && <p className="text-xs text-slate-600">Scheduled for {new Date(c.scheduledAt).toLocaleString()}</p>}
+                <button type="button" onClick={() => setSelectedCampaignId(c.id)}
+                  className="rounded-lg border border-indigo-200 bg-white px-3 py-2 text-xs font-semibold text-indigo-700">View delivery details</button>
+              </article>
+            ))}
+          </div>
+          <div className="hidden overflow-x-auto lg:block">
             <table className="w-full text-left text-sm">
               <thead className="bg-slate-50/90 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-200/80">
                 <tr>
@@ -180,9 +203,6 @@ export function CampaignListTable() {
                   <th className="px-4 py-3.5 font-semibold">Tenant</th>
                   <th className="px-4 py-3.5 font-semibold">Channel</th>
                   <th className="px-4 py-3.5 font-semibold min-w-[190px]">Completion Progress</th>
-                  <th className="px-3 py-3.5 font-semibold text-right">Total</th>
-                  <th className="px-3 py-3.5 font-semibold text-right">Sent</th>
-                  <th className="px-3 py-3.5 font-semibold text-right">Failed</th>
                   <th className="px-4 py-3.5 font-semibold">Status</th>
                   <th className="px-5 py-3.5 font-semibold whitespace-nowrap">Created</th>
                 </tr>
@@ -190,17 +210,7 @@ export function CampaignListTable() {
               <tbody className="divide-y divide-slate-100">
                 {campaigns.map((c) => {
                   const selected = selectedCampaignId === c.id;
-                  const denom = Math.max(1, c.totalRecipients);
-                  const sentPct = Math.min(100, (c.sentCount * 100) / denom);
-                  const failPct = Math.min(100 - sentPct, (c.failedCount * 100) / denom);
-                  const skipPct = Math.min(100 - sentPct - failPct, (c.skippedCount * 100) / denom);
-                  const processedCount = c.sentCount + c.failedCount + c.skippedCount;
-                  const processedPct = c.totalRecipients === 0 ? 0 : Math.min(100, Math.round((processedCount * 100) / denom));
                   const createdDate = new Date(c.createdAt);
-                  const subParts: string[] = [];
-                  if (c.skippedCount > 0) subParts.push(`${c.skippedCount} skipped`);
-                  if (c.delayedCount > 0) subParts.push(`${c.delayedCount} delayed`);
-                  if (c.pendingCount > 0) subParts.push(`${c.pendingCount} pending`);
 
                   return (
                     <tr
@@ -213,9 +223,10 @@ export function CampaignListTable() {
                       }`}
                     >
                       <td className="px-5 py-4">
-                        <div className="font-semibold text-slate-900 text-sm leading-snug group-hover:text-indigo-700 transition-colors">
+                        <button type="button" onClick={() => setSelectedCampaignId(c.id)} aria-pressed={selected}
+                          className="text-left font-semibold text-slate-900 text-sm leading-snug hover:text-indigo-700 transition-colors">
                           {c.name}
-                        </div>
+                        </button>
                         <div className="flex items-center gap-1.5 mt-1">
                           <span className="font-mono text-[11px] text-slate-400">
                             {c.id.length > 20 ? `${c.id.slice(0, 20)}…` : c.id}
@@ -223,7 +234,8 @@ export function CampaignListTable() {
                           <button
                             type="button"
                             onClick={(e) => handleCopyId(e, c.id)}
-                            className="opacity-0 group-hover:opacity-100 text-slate-400 hover:text-indigo-600 transition"
+                            className="text-slate-400 hover:text-indigo-600 transition"
+                            aria-label="Copy campaign ID"
                             title="Copy full Campaign ID"
                           >
                             <Copy className="h-3 w-3" />
@@ -239,43 +251,11 @@ export function CampaignListTable() {
                         <ChannelBadge channel={c.channel} />
                       </td>
                       <td className="px-4 py-4">
-                        <div className="flex items-center gap-2.5">
-                          <div className="h-2 w-28 overflow-hidden rounded-full bg-slate-200/80 flex">
-                            <div
-                              className="h-full bg-emerald-500 transition-all duration-300"
-                              style={{ width: `${sentPct}%` }}
-                              title={`Sent: ${c.sentCount}`}
-                            />
-                            <div
-                              className="h-full bg-amber-400 transition-all duration-300"
-                              style={{ width: `${skipPct}%` }}
-                              title={`Skipped (Suppressed): ${c.skippedCount}`}
-                            />
-                            <div
-                              className="h-full bg-rose-500 transition-all duration-300"
-                              style={{ width: `${failPct}%` }}
-                              title={`Failed: ${c.failedCount}`}
-                            />
-                          </div>
-                          <span className="text-xs font-semibold text-slate-800 tabular-nums w-9">
-                            {processedPct}%
-                          </span>
-                        </div>
-                        <div className="mt-1 text-[11px] text-slate-500 tabular-nums">
-                          {c.sentCount} sent{subParts.length > 0 ? ` · ${subParts.join(' · ')}` : ''}
-                        </div>
-                      </td>
-                      <td className="px-3 py-4 text-right font-mono text-sm font-semibold text-slate-800 tabular-nums">
-                        {c.totalRecipients.toLocaleString()}
-                      </td>
-                      <td className="px-3 py-4 text-right font-mono text-sm font-semibold text-emerald-600 tabular-nums">
-                        {c.sentCount.toLocaleString()}
-                      </td>
-                      <td className="px-3 py-4 text-right font-mono text-sm font-semibold text-rose-600 tabular-nums">
-                        {c.failedCount.toLocaleString()}
+                        <DeliveryProgress campaign={c} />
                       </td>
                       <td className="px-4 py-4">
                         <CampaignStatusBadge status={c.status} />
+                        {c.status === 'SCHEDULED' && c.scheduledAt && <p className="mt-1 text-xs text-slate-500">{new Date(c.scheduledAt).toLocaleString()}</p>}
                       </td>
                       <td className="px-5 py-4 text-xs text-slate-600 whitespace-nowrap tabular-nums">
                         <div className="font-medium text-slate-700">
