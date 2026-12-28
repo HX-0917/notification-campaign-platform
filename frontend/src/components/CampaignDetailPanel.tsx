@@ -123,7 +123,7 @@ export function CampaignDetailPanel({
         <div>
           <div className="flex flex-wrap items-center gap-2.5">
             <h2 className="text-lg font-bold tracking-tight text-slate-900">{campaign.name}</h2>
-            <CampaignStatusBadge status={campaign.status} />
+            <CampaignStatusBadge status={campaign.status} pendingCount={campaign.pendingCount} />
             <ChannelBadge channel={campaign.channel} />
           </div>
           <p className="mt-1 break-all text-xs text-slate-500 font-mono">

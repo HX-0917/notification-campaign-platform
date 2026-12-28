@@ -45,6 +45,10 @@ export function CampaignListTable() {
 
   const campaigns = data?.content ?? [];
   const totalPages = data?.totalPages ?? 0;
+  const inspect = (id: string) => {
+    setSelectedCampaignId(id);
+    window.setTimeout(() => document.getElementById('campaign-inspector')?.scrollIntoView({ behavior: 'smooth' }), 0);
+  };
 
   const handleCopyId = (e: React.MouseEvent, id: string) => {
     e.stopPropagation();
@@ -53,7 +57,7 @@ export function CampaignListTable() {
   };
 
   return (
-    <div className="saas-card overflow-hidden">
+    <div className="surface-card overflow-hidden">
       <div className="border-b border-slate-200/80 px-5 py-4 bg-white">
         <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
           <div>
@@ -177,7 +181,7 @@ export function CampaignListTable() {
         </div>
       ) : (
         <>
-          <div className="divide-y divide-slate-200 lg:hidden">
+          <div className="grid divide-y divide-[#e5e6f0] sm:grid-cols-2 2xl:hidden">
             {campaigns.map((c) => (
               <article key={c.id} className={`space-y-3 p-4 ${selectedCampaignId === c.id ? 'bg-indigo-50/60' : ''}`}>
                 <div className="flex flex-wrap items-start justify-between gap-2">
@@ -185,17 +189,17 @@ export function CampaignListTable() {
                     <h3 className="font-semibold text-slate-900">{c.name}</h3>
                     <p className="mt-1 text-xs text-slate-500">{c.tenantId}</p>
                   </div>
-                  <CampaignStatusBadge status={c.status} />
+                  <CampaignStatusBadge status={c.status} pendingCount={c.pendingCount} />
                 </div>
                 <ChannelBadge channel={c.channel} />
                 <DeliveryProgress campaign={c} />
                 {c.status === 'SCHEDULED' && c.scheduledAt && <p className="text-xs text-slate-600">Scheduled for {new Date(c.scheduledAt).toLocaleString()}</p>}
-                <button type="button" onClick={() => setSelectedCampaignId(c.id)}
+                <button type="button" onClick={() => inspect(c.id)}
                   className="rounded-lg border border-indigo-200 bg-white px-3 py-2 text-xs font-semibold text-indigo-700">View delivery details</button>
               </article>
             ))}
           </div>
-          <div className="hidden overflow-x-auto lg:block">
+          <div className="hidden overflow-x-auto 2xl:block">
             <table className="w-full text-left text-sm">
               <thead className="bg-slate-50/90 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-200/80">
                 <tr>
@@ -215,7 +219,7 @@ export function CampaignListTable() {
                   return (
                     <tr
                       key={c.id}
-                      onClick={() => setSelectedCampaignId(c.id)}
+                      onClick={() => inspect(c.id)}
                       className={`group cursor-pointer transition-colors ${
                         selected
                           ? 'bg-indigo-50/75 shadow-[inset_3px_0_0_#4f46e5]'
@@ -223,7 +227,7 @@ export function CampaignListTable() {
                       }`}
                     >
                       <td className="px-5 py-4">
-                        <button type="button" onClick={() => setSelectedCampaignId(c.id)} aria-pressed={selected}
+                        <button type="button" onClick={() => inspect(c.id)} aria-pressed={selected}
                           className="text-left font-semibold text-slate-900 text-sm leading-snug hover:text-indigo-700 transition-colors">
                           {c.name}
                         </button>
@@ -254,7 +258,7 @@ export function CampaignListTable() {
                         <DeliveryProgress campaign={c} />
                       </td>
                       <td className="px-4 py-4">
-                        <CampaignStatusBadge status={c.status} />
+                        <CampaignStatusBadge status={c.status} pendingCount={c.pendingCount} />
                         {c.status === 'SCHEDULED' && c.scheduledAt && <p className="mt-1 text-xs text-slate-500">{new Date(c.scheduledAt).toLocaleString()}</p>}
                       </td>
                       <td className="px-5 py-4 text-xs text-slate-600 whitespace-nowrap tabular-nums">

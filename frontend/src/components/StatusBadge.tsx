@@ -1,6 +1,6 @@
 import type { CampaignStatus, Channel, JobStatus } from '../types/campaign';
 
-export function CampaignStatusBadge({ status }: { status: CampaignStatus }) {
+export function CampaignStatusBadge({ status, pendingCount = 0 }: { status: CampaignStatus; pendingCount?: number }) {
   const styles: Record<CampaignStatus, { pill: string; dot: string; ping?: boolean }> = {
     SCHEDULED: {
       pill: 'bg-amber-50 text-amber-800 ring-amber-600/25',
@@ -21,7 +21,8 @@ export function CampaignStatusBadge({ status }: { status: CampaignStatus }) {
     }
   };
 
-  const s = styles[status];
+  const displayStatus = status === 'COMPLETED' && pendingCount > 0 ? 'RUNNING' : status;
+  const s = styles[displayStatus];
 
   return (
     <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold tracking-wide ring-1 ring-inset ${s.pill}`}>
@@ -31,7 +32,7 @@ export function CampaignStatusBadge({ status }: { status: CampaignStatus }) {
         )}
         <span className={`relative inline-flex h-1.5 w-1.5 rounded-full ${s.dot}`} />
       </span>
-      {status}
+      {displayStatus === 'RUNNING' && status === 'COMPLETED' ? 'Processing' : displayStatus}
     </span>
   );
 }
