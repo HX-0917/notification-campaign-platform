@@ -35,6 +35,18 @@ export async function fetchSuppressionList(): Promise<SuppressionEntry[]> {
   return data;
 }
 
+export interface PolicySettings {
+  quietHoursStart: number;
+  quietHoursEnd: number;
+  dedupWindowMinutes: number;
+  defaultTimezone: string;
+}
+
+export async function fetchPolicySettings(): Promise<PolicySettings> {
+  const { data } = await apiClient.get<PolicySettings>('/policy-settings');
+  return data;
+}
+
 export async function fetchCampaigns(params: CampaignListParams): Promise<PageResponse<CampaignSummary>> {
   const query: Record<string, string | number> = {
     page: params.page ?? 0,

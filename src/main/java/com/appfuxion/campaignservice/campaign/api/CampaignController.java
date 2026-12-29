@@ -10,6 +10,7 @@ import com.appfuxion.campaignservice.campaign.application.CampaignService.RetryC
 import com.appfuxion.campaignservice.campaign.domain.CampaignStatus;
 import com.appfuxion.campaignservice.campaign.domain.Tenant;
 import com.appfuxion.campaignservice.rules.SuppressionEntry;
+import com.appfuxion.campaignservice.rules.RuleEngine;
 import com.appfuxion.campaignservice.shared.domain.Channel;
 import org.springframework.data.domain.Page;
 import org.springframework.http.MediaType;
@@ -31,10 +32,12 @@ public class CampaignController {
 
     private final CampaignService campaignService;
     private final CampaignQueryService queryService;
+    private final RuleEngine ruleEngine;
 
-    public CampaignController(CampaignService campaignService, CampaignQueryService queryService) {
+    public CampaignController(CampaignService campaignService, CampaignQueryService queryService, RuleEngine ruleEngine) {
         this.campaignService = campaignService;
         this.queryService = queryService;
+        this.ruleEngine = ruleEngine;
     }
 
     @PostMapping(value = "/campaigns", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -85,5 +88,10 @@ public class CampaignController {
     @GetMapping("/suppression-list")
     public ResponseEntity<List<SuppressionEntry>> listSuppressionEntries() {
         return ResponseEntity.ok(queryService.listSuppressionEntries());
+    }
+
+    @GetMapping("/policy-settings")
+    public ResponseEntity<RuleEngine.PolicySettings> policySettings() {
+        return ResponseEntity.ok(ruleEngine.policySettings());
     }
 }

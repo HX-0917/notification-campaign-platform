@@ -157,7 +157,7 @@ export function CampaignDetailPanel({
           </div>
           <div className="mt-1 text-[11px] text-slate-500 tabular-nums">
             {campaign.sentCount + campaign.failedCount + campaign.skippedCount}/{campaign.totalRecipients} processed ·{' '}
-            {campaign.skippedCount} skipped{campaign.delayedCount > 0 ? ` • ${campaign.delayedCount} DND` : ''}
+            {campaign.skippedCount} skipped{campaign.delayedCount > 0 ? ` • ${campaign.delayedCount} DND` : ''} · Sent / all recipients
           </div>
         </div>
 
@@ -171,7 +171,7 @@ export function CampaignDetailPanel({
             <span className="text-xs font-medium text-slate-500">msg/min</span>
           </div>
           <div className="mt-1 text-[11px] text-slate-500">
-            Provider cap: {data.rateLimitPerMinute} req/min/ch
+            Attempts per minute · Channel cap: {data.rateLimitPerMinute} req/min
           </div>
         </div>
 
@@ -184,7 +184,7 @@ export function CampaignDetailPanel({
             {data.retryQueueSize}
           </div>
           <div className="mt-1 text-[11px] text-slate-500">
-            Exponential backoff (5s → 10s → 20s)
+            Pending jobs with previous retries in this campaign
           </div>
         </div>
 
@@ -197,7 +197,7 @@ export function CampaignDetailPanel({
             {data.activeQueueBacklog}
           </div>
           <div className="mt-1 text-[11px] text-slate-500 tabular-nums">
-            {campaign.pendingCount} pending in this campaign, including delayed jobs
+            Waiting in worker queues across all campaigns
           </div>
         </div>
       </div>
@@ -207,7 +207,7 @@ export function CampaignDetailPanel({
         <div className="lg:col-span-2 rounded-xl border border-slate-200/90 p-4 bg-white">
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-sm font-semibold text-slate-900">Delivery Rate Trend</h3>
-            <span className="text-[11px] text-slate-500">Hover to inspect the line</span>
+            <span className="text-[11px] text-slate-500">Hover anywhere along the line</span>
           </div>
           {data.deliveryRateSeries.length === 0 ? (
             <div className="flex h-56 items-center justify-center text-xs text-slate-400">
@@ -216,6 +216,7 @@ export function CampaignDetailPanel({
           ) : (
             <DeliveryRateChart points={data.deliveryRateSeries} />
           )}
+          <p className="mt-2 text-xs text-slate-500">Each point is the percentage of successful attempts in a 5-second bucket. Values between points are estimates.</p>
         </div>
 
         <div className="rounded-xl border border-slate-200/90 p-4 bg-white">
@@ -224,12 +225,12 @@ export function CampaignDetailPanel({
               <AlertTriangle className="h-4 w-4 text-amber-500" />
               <h3 className="text-sm font-semibold text-slate-900">Error Breakdown</h3>
             </div>
-            <span className="text-[11px] font-medium text-slate-500 tabular-nums">{totalErrors} total</span>
+            <span className="text-[11px] font-medium text-slate-500 tabular-nums">{totalErrors} failed attempts</span>
           </div>
           {data.errorBreakdown.length === 0 ? (
             <div className="flex h-48 flex-col items-center justify-center text-xs text-slate-400 text-center gap-1.5">
               <ShieldCheck className="h-6 w-6 text-emerald-500/80" />
-              <span>Zero provider errors recorded.</span>
+              <span>No failed provider attempts recorded for this campaign.</span>
             </div>
           ) : (
             <div className="space-y-3">
@@ -253,6 +254,17 @@ export function CampaignDetailPanel({
           )}
         </div>
       </div>
+
+      <details className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
+        <summary className="cursor-pointer font-semibold">What do delivery statuses mean?</summary>
+        <dl className="mt-3 grid gap-2 sm:grid-cols-2">
+          <div><dt className="font-semibold">SENT</dt><dd>Provider accepted the notification.</dd></div>
+          <div><dt className="font-semibold">FAILED</dt><dd>Delivery exhausted its retries.</dd></div>
+          <div><dt className="font-semibold">PENDING / PROCESSING</dt><dd>Waiting for a worker or currently being processed.</dd></div>
+          <div><dt className="font-semibold">SKIPPED / DELAYED</dt><dd>Skipped by a rule or held until the permitted time.</dd></div>
+        </dl>
+        <p className="mt-3 text-xs">Each row represents one recipient job. Retries count rescheduled attempts. A dash means no rule or error note was recorded. A completed campaign can include failed or skipped jobs.</p>
+      </details>
 
       {/* Jobs & Provider DB Logs Tabs */}
       <div className="rounded-xl border border-slate-200/90 overflow-hidden">

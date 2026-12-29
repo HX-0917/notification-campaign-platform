@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Clock3, CopyCheck, ShieldCheck, Users, Wallet } from 'lucide-react';
-import { fetchSuppressionList } from '../api/campaigns';
+import { fetchPolicySettings, fetchSuppressionList } from '../api/campaigns';
 import { ChannelBadge } from './StatusBadge';
 import { DataState } from './DataState';
 
@@ -11,10 +11,10 @@ const rules = [
     details: 'Suppression is checked using the tenant, recipient ID and channel. Skipped recipients are counted separately from failures.' },
   { id: 'dnd', name: 'DND quiet hours', icon: Clock3, action: 'Delay',
     description: 'Promotional SMS and Push are held during recipient quiet hours.',
-    details: 'The quiet window is 22:00–08:00 in the recipient time zone, with Asia/Kuala_Lumpur as the default. Email and transactional campaigns are exempt.' },
+    details: 'Email and transactional campaigns are exempt from quiet-hour delays.' },
   { id: 'dedup', name: 'Message deduplication', icon: CopyCheck, action: 'Discard',
     description: 'Recent duplicate messages for the same tenant and channel are rejected.',
-    details: 'The campaign rule checks the message template and channel against recent campaigns within five minutes. Recipient jobs also use idempotency keys for retries.' },
+    details: 'The campaign rule checks the message hash and channel against recent campaigns for the same tenant.' },
   { id: 'credit', name: 'Tenant credit check', icon: Wallet, action: 'Reject',
     description: 'Campaign creation is rejected when monthly quotas are exceeded.',
     details: 'The backend checks monthly campaign and message limits during ingestion. Review usage in Tenants & Quotas before launching a campaign.' },
@@ -26,6 +26,7 @@ const rules = [
 export function ComplianceView() {
   const [selected, setSelected] = useState<(typeof rules)[number]['id']>('suppression');
   const suppression = useQuery({ queryKey: ['suppression-list'], queryFn: fetchSuppressionList });
+  const settings = useQuery({ queryKey: ['policy-settings'], queryFn: fetchPolicySettings });
   const rule = rules.find((item) => item.id === selected)!;
   return <>
     <section aria-label="Policy overview" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -40,7 +41,7 @@ export function ComplianceView() {
     </section>
     <section className="surface-card overflow-hidden">
       <div className="border-b border-[#e5e6f0] p-5"><h2 className="section-title">Rule details</h2>
-        <p className="page-description">Select a policy to read how it is applied. These policies are informational.</p></div>
+        <p className="page-description">Select a policy to see how the backend applies it. Descriptions are read-only.</p></div>
       <div className="divide-y divide-[#e5e6f0]">
         {rules.map(({ id, name, icon: Icon, action, description }) => <button type="button" key={id}
           aria-pressed={selected === id} onClick={() => setSelected(id)}
@@ -53,6 +54,15 @@ export function ComplianceView() {
       </div>
       <div className="border-t border-[#e5e6f0] bg-[#f7f7fc] p-5">
         <h3 className="font-semibold">{rule.name}</h3><p className="mt-1 text-sm text-[#667085]">{rule.details}</p>
+        {(selected === 'dnd' || selected === 'dedup') && <>
+          {settings.isLoading && <p className="mt-2 text-sm">Loading policy settings…</p>}
+          {settings.isError && <p role="alert" className="mt-2 text-sm text-rose-700">Could not load settings. <button type="button" className="underline" onClick={() => settings.refetch()}>Retry</button></p>}
+          {settings.data && <p className="mt-2 text-sm font-medium">
+            {selected === 'dnd'
+              ? `Configured window ${String(settings.data.quietHoursStart).padStart(2, '0')}:00–${String(settings.data.quietHoursEnd).padStart(2, '0')}:00 · Default time zone ${settings.data.defaultTimezone}`
+              : `Configured comparison window: ${settings.data.dedupWindowMinutes} minutes`}
+          </p>}
+        </>}
       </div>
     </section>
     {selected === 'suppression' && <section className="surface-card overflow-hidden">

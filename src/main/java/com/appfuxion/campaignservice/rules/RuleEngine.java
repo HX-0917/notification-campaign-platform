@@ -18,6 +18,15 @@ import java.util.stream.Collectors;
 @Component
 public class RuleEngine {
 
+    private static final String DEFAULT_TIMEZONE = "Asia/Kuala_Lumpur";
+
+    public record PolicySettings(int quietHoursStart, int quietHoursEnd, int dedupWindowMinutes,
+                                 String defaultTimezone) {}
+
+    public PolicySettings policySettings() {
+        return new PolicySettings(quietHoursStart, quietHoursEnd, dedupWindowMinutes, DEFAULT_TIMEZONE);
+    }
+
     private final SuppressionRepository suppressionRepository;
     private final CampaignRepository campaignRepository;
     private final int quietHoursStart;
@@ -101,9 +110,9 @@ public class RuleEngine {
 
     private ZoneId parseZone(String timezone) {
         try {
-            return (timezone == null || timezone.isBlank()) ? ZoneId.of("Asia/Kuala_Lumpur") : ZoneId.of(timezone.trim());
+            return (timezone == null || timezone.isBlank()) ? ZoneId.of(DEFAULT_TIMEZONE) : ZoneId.of(timezone.trim());
         } catch (Exception ex) {
-            return ZoneId.of("Asia/Kuala_Lumpur");
+            return ZoneId.of(DEFAULT_TIMEZONE);
         }
     }
 }

@@ -37,6 +37,7 @@ public class AssessmentDemoSeeder implements ApplicationRunner {
     private static final String AIR = "assessment-demo-airline";
     private static final String SHOP = "assessment-demo-commerce";
     private static final String QUOTA = "assessment-demo-quota";
+    public static final String FAILURE = "assessment-demo-provider-failure";
 
     private final TenantRepository tenants;
     private final CampaignRepository campaigns;
@@ -57,6 +58,7 @@ public class AssessmentDemoSeeder implements ApplicationRunner {
         ensureTenant(AIR, "[Demo] Airline Operations", "GROWTH", 50, 5000);
         ensureTenant(SHOP, "[Demo] Commerce Operations", "GROWTH", 50, 5000);
         ensureTenant(QUOTA, "[Demo] Quota Exhausted", "STARTER", 1, 2);
+        ensureTenant(FAILURE, "[Demo] Provider Failure", "STARTER", 10, 100);
         ensureSuppression(BANK, "demo-bank-optout", Channel.EMAIL);
         ensureSuppression(AIR, "demo-air-optout", Channel.SMS);
 
@@ -84,6 +86,9 @@ public class AssessmentDemoSeeder implements ApplicationRunner {
         createOnce(QUOTA, "Final quota allocation", Channel.EMAIL,
                 "Your demo allocation is complete, {{recipientId}}.", true, null,
                 csv("demo-quota", 2, "", "Asia/Kuala_Lumpur"));
+        createOnce(FAILURE, "Provider timeout and retry exhaustion", Channel.EMAIL,
+                "Demo provider failure for {{recipientId}}.", true, null,
+                csv("demo-failure", 2, "", "Asia/Kuala_Lumpur"));
         log.info("Assessment demo seed complete. Campaign outcomes are produced by the normal workers.");
     }
 

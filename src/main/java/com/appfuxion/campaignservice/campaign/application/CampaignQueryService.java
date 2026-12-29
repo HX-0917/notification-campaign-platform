@@ -59,7 +59,8 @@ public class CampaignQueryService {
             Instant updatedAt
     ) {}
 
-    public record DeliveryRatePoint(String timeLabel, int sent, int failed, double deliveryRatePct) {}
+    public record DeliveryRatePoint(String timeLabel, int sent, int failed, double deliveryRatePct,
+                                    long bucketEpochSeconds) {}
 
     public record ErrorBreakdownItem(String error, long count) {}
 
@@ -251,7 +252,7 @@ public class CampaignQueryService {
             int total = sent + failed;
             double pct = total == 0 ? 0.0 : Math.round((sent * 1000.0) / total) / 10.0;
             String label = BUCKET_FORMATTER.format(Instant.ofEpochSecond(entry.getKey()));
-            points.add(new DeliveryRatePoint(label, sent, failed, pct));
+            points.add(new DeliveryRatePoint(label, sent, failed, pct, entry.getKey()));
         }
         return points;
     }

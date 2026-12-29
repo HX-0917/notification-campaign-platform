@@ -42,6 +42,7 @@ export interface PageResponse<T> {
 
 export interface DeliveryRatePoint {
   timeLabel: string;
+  bucketEpochSeconds?: number;
   sent: number;
   failed: number;
   deliveryRatePct: number;
