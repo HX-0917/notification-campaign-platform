@@ -31,9 +31,10 @@ This review uses the repository README, engineering notes, design documents, UI 
 - Policy descriptions are informational. No policy editing controls were added.
 - Large CSV previews check a bounded sample. The server validates the complete upload.
 
-## Open verification
+## Submission verification
 
-- Obtain the original assessment brief and compare each requirement with the implementation.
-- Exercise the web workflows against the running service, including scheduled campaigns, rejected uploads and live updates.
-- Run the mobile application on a device and verify offline and refresh behavior.
-- Record a representative benchmark and validate the container deployment if required by the rubric.
+- The Full-Stack track requires Parts 0, 1, 3, 4 and 5. Part 2 is recommended and Part 6 is additional.
+- GitHub CI passed backend tests, frontend typecheck/build, mobile typecheck and Docker Compose smoke checks on the quota-display update.
+- Desktop dashboard, campaign directory, tenant and compliance views, and the creation screen were inspected in Chrome. Narrow-screen and device behavior remain to be verified.
+- The 2M-row CSV generator was run locally. End-to-end ingestion and delivery at that size remain unmeasured. See the Part 4 document for scope.
+- Mobile device offline and refresh behavior remain to be verified.

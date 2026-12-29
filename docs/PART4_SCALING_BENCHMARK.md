@@ -1,5 +1,12 @@
 # Part 4 — High Throughput & 2 Million Recipient Scaling Strategy
 
+## Verification scope
+
+The CSV generator produced 2,000,000 rows (149.62 MiB) in 1.52 seconds on the
+local development machine. This measures file generation only. End-to-end
+ingestion and delivery at 2M recipients remain unmeasured. The benchmark client
+buffers the multipart upload in memory, so use a suitable environment for large uploads.
+
 ## Scenario
 A tenant launches a single campaign targeting **2,000,000 recipients**.
 
@@ -21,10 +28,10 @@ A tenant launches a single campaign targeting **2,000,000 recipients**.
 
 | Stage | Bottleneck | Math & Mitigation |
 |---|---|---|
-| **1. CSV Upload & Parsing** | Network I/O & single HTTP request timeout for ~130 MB CSV | Streaming multipart reader handles ~100k+ rows/sec in CPU; in production, upload CSV directly to **S3 via pre-signed URL** and ingest asynchronously via background chunk workers. |
-| **2. MySQL Batch Inserts** | 2,000,000 rows $\times$ 2 tables (`recipients`, `notification_jobs`) = 4M rows (~8,000 batches of 500) | Enable MySQL `rewriteBatchedStatements=true` JDBC parameter and use `LOAD DATA INFILE` or async chunked ingestion jobs to reduce 4M-row insert time from ~90s to ~8–12s. |
+| **1. CSV Upload & Parsing** | Network I/O & single HTTP request timeout for a roughly 150 MiB generated CSV | The server parses in batches. In production, consider direct object storage uploads and asynchronous chunk ingestion. Server ingestion speed has not been measured at 2M rows. |
+| **2. MySQL Batch Inserts** | 2,000,000 rows $\times$ 2 tables (`recipients`, `notification_jobs`) = 4M rows (~8,000 batches of 500) | Evaluate JDBC batch rewriting or bulk loading against measured database throughput before selecting an approach. |
 | **3. Provider Rate Limit (Primary Bottleneck)** | **100 requests/min per channel** | At 100 req/min on one provider credential, 2,000,000 sends takes **20,000 minutes (~13.9 days)**! Scaling requires **multi-provider / multi-sender-pool sharding** (e.g., 50 SES/Twilio accounts = 5,000 req/min) and **priority lanes** (separate Kafka topic for OTP/transactional vs. bulk marketing). |
-| **4. Retry Storms** | 20% simulated failure on 2M messages = 400,000 retries | Exponential backoff (`5s -> 10s -> 20s`) + jitter spreads retries; `ChannelCircuitBreaker` pauses traffic when a provider is down. |
+| **4. Retry Storms** | At a 20% failure rate, approximately 400,000 first attempts could fail | Exponential backoff (`5s -> 10s -> 20s`) delays retries; `ChannelCircuitBreaker` pauses traffic when a provider is down. Jitter is a proposed improvement. |
 
 ---
 

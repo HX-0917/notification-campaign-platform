@@ -2,7 +2,8 @@
 """
 Part 4 Load & Scaling Benchmark Script
 - Generates a streaming CSV up to 2,000,000 recipients with O(1) memory.
-- Uploads via multipart streaming to POST /campaigns and measures ingestion throughput.
+- Uploads a multipart request to POST /campaigns and measures ingestion time.
+  The benchmark client currently buffers the upload in memory.
 - Polls GET /campaigns/{id} to report real-time queue drain and delivery throughput.
 
 Usage examples:
