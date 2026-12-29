@@ -71,6 +71,15 @@
   .metric-emerald { @apply bg-emerald-100 text-emerald-700; }
   .metric-blue { @apply bg-blue-100 text-blue-700; }
   .metric-amber { @apply bg-amber-100 text-amber-700; }
+  .tenant-mark {
+    @apply inline-flex h-12 w-[76px] shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#e1e2ef] bg-white p-1;
+  }
+  .tenant-mark img {
+    @apply h-full w-full object-contain;
+  }
+  .chart-tooltip {
+    @apply rounded-xl border border-[#d9daeb] bg-white px-4 py-3 text-sm text-[#18213d] shadow-lg;
+  }
   .primary-button {
     @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold text-white transition-colors disabled:pointer-events-none disabled:opacity-50;
     background: #6c4cf6;

@@ -4,6 +4,7 @@ import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YA
 import { fetchCampaigns } from '../api/campaigns';
 import { useDashboardStore } from '../store/useDashboardStore';
 import { DataState } from './DataState';
+import { ChartTooltip } from './ChartTooltip';
 import { CampaignStatusBadge, ChannelBadge } from './StatusBadge';
 import type { CampaignSummary } from '../types/campaign';
 
@@ -21,6 +22,7 @@ function activityByCreationDay(campaigns: CampaignSummary[]) {
     });
     return {
       day: day.toLocaleDateString(undefined, { weekday: 'short' }),
+      dateLabel: day.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }),
       sent: matching.reduce((sum, c) => sum + c.sentCount, 0),
       failed: matching.reduce((sum, c) => sum + c.failedCount, 0)
     };
@@ -66,17 +68,18 @@ export function CampaignDashboard() {
           <h2 className="section-title">Campaign activity</h2>
           <p className="page-description">Last 7 days by campaign creation date</p>
           <p className="mt-1 text-xs text-[#667085]">Current sent and failed totals for the latest 50 campaigns.</p>
+          <p className="mt-1 text-xs text-[#667085]">Hover over the chart to inspect each day.</p>
           <div className="mt-3 flex gap-4 text-xs text-[#667085]">
             <span className="flex items-center gap-1.5"><i className="h-2 w-2 rounded-full bg-[#6c4cf6]" />Sent</span>
             <span className="flex items-center gap-1.5"><i className="h-2 w-2 rounded-full bg-red-500" />Failed</span>
           </div>
           {campaigns.length ? <div className="mt-4 h-60 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={activityByCreationDay(campaigns)} margin={{ top: 8, right: 10, left: 0, bottom: 0 }}>
+              <AreaChart accessibilityLayer data={activityByCreationDay(campaigns)} margin={{ top: 8, right: 10, left: 0, bottom: 0 }}>
                 <CartesianGrid vertical={false} stroke="#e5e6f0" strokeDasharray="3 3" />
                 <XAxis dataKey="day" tick={{ fontSize: 12, fill: '#667085' }} />
                 <YAxis allowDecimals={false} width={48} tick={{ fontSize: 11, fill: '#667085' }} />
-                <Tooltip />
+                <Tooltip content={<ChartTooltip />} cursor={{ stroke: '#a89cf3', strokeDasharray: '4 3' }} />
                 <Area type="monotone" dataKey="sent" name="Sent" stroke="#6C4CF6" fill="#6C4CF6" fillOpacity={0.12} dot={{ r: 3 }} />
                 <Area type="monotone" dataKey="failed" name="Failed" stroke="#EF4444" fill="#EF4444" fillOpacity={0.08} dot={{ r: 3 }} />
               </AreaChart>

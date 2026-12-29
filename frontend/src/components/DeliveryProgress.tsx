@@ -27,8 +27,7 @@ export function DeliveryProgress({ campaign }: { campaign: CampaignSummary }) {
         {processed.toLocaleString()} / {total.toLocaleString()} processed
       </p>
       <p className="text-xs text-slate-500 tabular-nums">
-        {campaign.sentCount.toLocaleString()} sent
-        {campaign.failedCount > 0 && ` · ${campaign.failedCount.toLocaleString()} failed`}
+        {campaign.sentCount.toLocaleString()} sent · {campaign.failedCount.toLocaleString()} failed
         {campaign.skippedCount > 0 && ` · ${campaign.skippedCount.toLocaleString()} skipped`}
         {campaign.pendingCount > 0 && ` · ${campaign.pendingCount.toLocaleString()} pending`}
         {campaign.delayedCount > 0 && ` (${campaign.delayedCount.toLocaleString()} initially delayed)`}

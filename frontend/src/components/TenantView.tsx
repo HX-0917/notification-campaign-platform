@@ -4,6 +4,7 @@ import { fetchCampaigns, fetchTenants } from '../api/campaigns';
 import { useDashboardStore } from '../store/useDashboardStore';
 import type { Tenant } from '../types/campaign';
 import { DataState } from './DataState';
+import { TenantMark } from './TenantMark';
 
 function QuotaBar({ label, used, limit }: { label: string; used: number; limit: number }) {
   const percent = limit > 0 ? used * 100 / limit : 0;
@@ -28,14 +29,14 @@ function TenantCard({ tenant: t }: { tenant: Tenant }) {
   const { setFilter, setActiveView } = useDashboardStore();
   const full = t.messagesUsedThisMonth >= t.monthlyMessageLimit || t.campaignsUsedThisMonth >= t.monthlyCampaignLimit;
   const high = t.messagesUsedThisMonth >= t.monthlyMessageLimit * 0.8 || t.campaignsUsedThisMonth >= t.monthlyCampaignLimit * 0.8;
-  return <article className="surface-card flex min-w-0 flex-col gap-5 p-5">
-    <div className="flex flex-wrap items-start gap-3">
-      <span className="metric-icon metric-violet"><Building2 size={22} /></span>
+  return <article className="surface-card flex min-w-0 flex-col gap-4 p-5 sm:p-6">
+    <div className="flex items-center gap-3">
+      <TenantMark tenantId={t.id} />
       <div className="min-w-0 flex-1"><h2 className="break-words text-lg font-bold">{t.name}</h2>
-        <p className="break-all text-xs text-[#667085]">{t.id} · {t.planTier}</p></div>
-      <span className={`status-pill ${full ? 'status-danger' : high ? 'status-warning' : 'status-success'}`}>
-        {full ? 'Quota reached' : high ? 'High usage' : 'Quota available'}</span>
+        <p className="break-words text-xs text-[#667085]">{t.id} · {t.planTier}</p></div>
     </div>
+    <span className={`status-pill self-start ${full ? 'status-danger' : high ? 'status-warning' : 'status-success'}`}>
+      {full ? 'Quota reached' : high ? 'High usage' : 'Quota available'}</span>
     <QuotaBar label="Monthly messages" used={t.messagesUsedThisMonth} limit={t.monthlyMessageLimit} />
     <QuotaBar label="Monthly campaigns" used={t.campaignsUsedThisMonth} limit={t.monthlyCampaignLimit} />
     <button type="button" className="secondary-button mt-auto justify-center" onClick={() => {

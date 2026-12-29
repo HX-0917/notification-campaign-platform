@@ -181,7 +181,7 @@ export function CampaignListTable() {
         </div>
       ) : (
         <>
-          <div className="grid divide-y divide-[#e5e6f0] sm:grid-cols-2 2xl:hidden">
+          <div className="grid divide-y divide-[#e5e6f0] sm:grid-cols-2 md:hidden">
             {campaigns.map((c) => (
               <article key={c.id} className={`space-y-3 p-4 ${selectedCampaignId === c.id ? 'bg-indigo-50/60' : ''}`}>
                 <div className="flex flex-wrap items-start justify-between gap-2">
@@ -191,16 +191,18 @@ export function CampaignListTable() {
                   </div>
                   <CampaignStatusBadge status={c.status} pendingCount={c.pendingCount} />
                 </div>
+                <p className="break-all font-mono text-xs text-slate-500">{c.id}</p>
                 <ChannelBadge channel={c.channel} />
                 <DeliveryProgress campaign={c} />
+                <p className="text-xs text-slate-600">Created {new Date(c.createdAt).toLocaleString()}</p>
                 {c.status === 'SCHEDULED' && c.scheduledAt && <p className="text-xs text-slate-600">Scheduled for {new Date(c.scheduledAt).toLocaleString()}</p>}
                 <button type="button" onClick={() => inspect(c.id)}
                   className="rounded-lg border border-indigo-200 bg-white px-3 py-2 text-xs font-semibold text-indigo-700">View delivery details</button>
               </article>
             ))}
           </div>
-          <div className="hidden overflow-x-auto 2xl:block">
-            <table className="w-full text-left text-sm">
+          <div className="hidden overflow-x-auto md:block">
+            <table className="w-full min-w-[800px] text-left text-sm">
               <thead className="bg-slate-50/90 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-200/80">
                 <tr>
                   <th className="px-5 py-3.5 font-semibold">Campaign</th>
@@ -232,8 +234,8 @@ export function CampaignListTable() {
                           {c.name}
                         </button>
                         <div className="flex items-center gap-1.5 mt-1">
-                          <span className="font-mono text-[11px] text-slate-400">
-                            {c.id.length > 20 ? `${c.id.slice(0, 20)}…` : c.id}
+                          <span className="break-all font-mono text-xs text-slate-500">
+                            {c.id}
                           </span>
                           <button
                             type="button"

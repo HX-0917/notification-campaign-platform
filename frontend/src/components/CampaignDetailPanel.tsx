@@ -21,6 +21,7 @@ import {
 import { fetchCampaignDetail, retryCampaignFailures } from '../api/campaigns';
 import { useDashboardStore } from '../store/useDashboardStore';
 import { CampaignStatusBadge, ChannelBadge, JobStatusBadge } from './StatusBadge';
+import { ChartTooltip } from './ChartTooltip';
 
 export function CampaignDetailPanel({
   campaignId,
@@ -215,7 +216,7 @@ export function CampaignDetailPanel({
         <div className="lg:col-span-2 rounded-xl border border-slate-200/90 p-4 bg-white">
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-sm font-semibold text-slate-900">Delivery Rate Trend</h3>
-            <span className="text-[11px] text-slate-400">Real-time % accepted by provider</span>
+            <span className="text-[11px] text-slate-500">Hover to inspect recorded intervals</span>
           </div>
           {data.deliveryRateSeries.length === 0 ? (
             <div className="flex h-56 items-center justify-center text-xs text-slate-400">
@@ -224,7 +225,7 @@ export function CampaignDetailPanel({
           ) : (
             <div className="h-56 w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={data.deliveryRateSeries} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
+                <AreaChart accessibilityLayer data={data.deliveryRateSeries} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
                   <defs>
                     <linearGradient id="deliveryGrad" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="0%" stopColor="#4f46e5" stopOpacity={0.22} />
@@ -234,23 +235,14 @@ export function CampaignDetailPanel({
                   <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="#e2e8f0" />
                   <XAxis dataKey="timeLabel" tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} />
                   <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: '#64748b' }} axisLine={false} tickLine={false} unit="%" />
-                  <Tooltip
-                    contentStyle={{
-                      borderRadius: '10px',
-                      border: '1px solid #e2e8f0',
-                      backgroundColor: '#ffffff',
-                      boxShadow: '0 8px 24px rgba(15,23,42,0.10)',
-                      fontSize: '12px',
-                      color: '#0f172a'
-                    }}
-                    labelStyle={{ fontWeight: 600, color: '#0f172a', marginBottom: '2px' }}
-                  />
+                  <Tooltip content={<ChartTooltip />} cursor={{ stroke: '#a89cf3', strokeDasharray: '4 3' }} />
                   <Area
                     type="monotone"
                     dataKey="deliveryRatePct"
                     name="Delivery Rate %"
                     stroke="#4f46e5"
                     strokeWidth={2.25}
+                    dot={{ r: 3, fill: '#4f46e5' }}
                     activeDot={{ r: 5, strokeWidth: 2, stroke: '#ffffff', fill: '#4f46e5' }}
                     fillOpacity={1}
                     fill="url(#deliveryGrad)"

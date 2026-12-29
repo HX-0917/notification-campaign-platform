@@ -2,7 +2,7 @@
 
 ## Scope
 
-This review uses the repository README, engineering notes, design documents and the supplied UI reference pack. The pack contains four images and visual guidelines. The original assessment brief and marking rubric were not included, so exact compliance with every assessment requirement remains unconfirmed.
+This review uses the repository README, engineering notes, design documents, UI reference pack and the supplied Appfuxion Take Home Assessment v1 PDF. The PDF defines tracks and requirements, but does not provide a scoring rubric. Full-stack requires Parts 0, 1, 3, 4 and 5, with Part 2 recommended. Part 6 is additional value for this track.
 
 ## Repository mapping
 
@@ -14,7 +14,7 @@ This review uses the repository README, engineering notes, design documents and 
 | 3 | `src/` contains the Spring Boot service, persistence migrations, campaign processing and delivery components. | Campaign API integration test and selected CSV, rule and rate-limiter tests passed. Integration uses the test database. MySQL deployment behavior was not verified here. |
 | 4 | `scripts/load_test_2m.py` and `docs/PART4_SCALING_BENCHMARK.md` describe the large-input benchmark. | The benchmark was not rerun at two million rows. Documented estimates should not be presented as measured results without a recorded run. |
 | 5 | `docs/SYSTEM_DESIGN.md` and `docs/System_Design_Document.docx` contain the system design. | Design artifacts exist. Proposed distributed infrastructure is design scope and is not verified as deployed. |
-| 6 | `ENGINEERING_NOTES.md` includes an AI assistance disclosure. The README separately lists a DevOps bonus, with `Dockerfile`, `docker-compose.yml` and CI workflow. | The original brief is needed to confirm what Part 6 requires. Container deployment was not exercised during this review. |
+| 6 | `Dockerfile`, `frontend/Dockerfile`, `docker-compose.yml` and the CI workflow provide the delivery setup. The repository is public. The README, engineering notes and Word system design document are present. | CI now includes a compose build and HTTP smoke check. Docker was unavailable locally, so a successful CI run is needed to verify the container deployment. |
 
 ## Checks run
 

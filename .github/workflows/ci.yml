@@ -44,3 +44,17 @@ jobs:
       - name: Typecheck Mobile App
         working-directory: mobile
         run: npm ci && npm run typecheck
+
+  compose-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and start the full stack
+        run: docker compose up --build --detach --wait --wait-timeout 180
+      - name: Check web and API responses through the frontend
+        run: |
+          curl --fail --retry 10 --retry-delay 3 http://localhost:5173/ > /dev/null
+          curl --fail --retry 10 --retry-delay 3 http://localhost:5173/tenants | python3 -c 'import json,sys; assert isinstance(json.load(sys.stdin), list)'
+      - name: Stop the stack
+        if: always()
+        run: docker compose down --volumes
