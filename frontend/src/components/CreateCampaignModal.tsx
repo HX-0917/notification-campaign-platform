@@ -4,7 +4,12 @@ import { AlertCircle, ArrowLeft, ArrowRight, Bell, Check, Download, Mail, Messag
 import { createCampaign, fetchTenants } from '../api/campaigns';
 import { useDashboardStore } from '../store/useDashboardStore';
 import type { Channel } from '../types/campaign';
-import { buildSampleCsvContent, validateAndPreviewCsv, type CsvValidationResult } from '../utils/csvValidator';
+import {
+  buildInvalidSampleCsvContent,
+  buildSampleCsvContent,
+  validateAndPreviewCsv,
+  type CsvValidationResult
+} from '../utils/csvValidator';
 
 const steps = ['Campaign Details', 'Message & Channel', 'Recipients & CSV', 'Schedule & Review'];
 const channels = [
@@ -109,10 +114,13 @@ export function CreateCampaignModal({ open, onClose }: { open: boolean; onClose:
       scheduledAt: schedule === 'later' ? new Date(localTime).toISOString() : undefined,
       onProgress: setProgress });
   };
-  const download = () => {
-    const url = URL.createObjectURL(new Blob([buildSampleCsvContent()], { type: 'text/csv' }));
-    const link = document.createElement('a'); link.href = url; link.download = 'sample-recipients.csv';
-    link.click(); URL.revokeObjectURL(url);
+  const downloadCsv = (filename: string, content: string) => {
+    const url = URL.createObjectURL(new Blob([content], { type: 'text/csv;charset=utf-8;' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    link.click();
+    URL.revokeObjectURL(url);
   };
   return <div className="fixed inset-0 z-50 flex bg-[#f7f7fc] lg:bg-transparent lg:pl-[216px]">
     <form ref={dialog} role="dialog" aria-modal="true" aria-labelledby="create-title" tabIndex={-1} onSubmit={submit}
@@ -185,8 +193,25 @@ export function CreateCampaignModal({ open, onClose }: { open: boolean; onClose:
             <p className="mt-2 whitespace-pre-wrap break-words text-sm">{message || 'Your message will appear here.'}</p></div>
         </section>}
         {step === 2 && <section className="form-panel space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="section-title">Recipients & CSV</h3>
-            <button type="button" className="secondary-button" onClick={download}><Download size={16} />Sample CSV</button></div>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="section-title">Recipients & CSV</h3>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={() => downloadCsv('valid-recipients-sample.csv', buildSampleCsvContent())}
+              >
+                <Download size={16} />Valid Sample CSV
+              </button>
+              <button
+                type="button"
+                className="inline-flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm font-semibold text-rose-700 hover:bg-rose-100"
+                onClick={() => downloadCsv('invalid-recipients-sample.csv', buildInvalidSampleCsvContent())}
+              >
+                <Download size={16} />Invalid CSV Sample
+              </button>
+            </div>
+          </div>
           <p className="page-description">Use recipientId,email,phone and an optional timezone column.</p>
           <label className="field-label"><span className="flex items-center gap-2"><Upload size={17} /> Choose recipient CSV</span>
             <input type="file" accept=".csv,text/csv" className="field" onChange={(e) => { setFile(e.target.files?.[0] ?? null); e.target.value = ''; }} />

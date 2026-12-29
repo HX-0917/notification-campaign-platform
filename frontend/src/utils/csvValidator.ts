@@ -99,13 +99,26 @@ export async function validateAndPreviewCsv(file: File, channel: Channel): Promi
 export function buildSampleCsvContent(): string {
   return [
     'recipientId,email,phone,timezone',
-    'cust-001,aisyah.rahman@example.com,+60123456701,Asia/Kuala_Lumpur',
-    'cust-002,daniel.tan@example.com,+60123456702,Asia/Kuala_Lumpur',
-    'cust-003,priya.nair@example.com,+60123456703,Asia/Singapore',
-    'cust-optout-01,optout.user@example.com,+60123456704,Asia/Kuala_Lumpur',
-    'cust-005,wei.jian@example.com,+60123456705,Asia/Kuala_Lumpur',
-    'cust-006,nurul.huda@example.com,+60123456706,Asia/Kuala_Lumpur',
-    'cust-007,kevin.tan@example.com,+60123456707,Asia/Kuala_Lumpur',
-    'cust-008,farah.ali@example.com,+60123456708,Asia/Kuala_Lumpur'
+    'mb-vip-2001,aisyah.rahman@maybank-client.my,+60123452001,Asia/Kuala_Lumpur',
+    'mb-vip-2002,daniel.tan@maybank-client.my,+60123452002,Asia/Kuala_Lumpur',
+    'aa-pax-2003,priya.nair@airasia-guest.my,+6598762003,Asia/Singapore',
+    'cust-optout-01,sms.optout@maybank-client.my,+60123452004,Asia/Kuala_Lumpur',
+    'cust-optout-02,email.optout@maybank-client.my,+60123452005,Asia/Kuala_Lumpur',
+    'grab-pay-2006,wei.jian@grab-user.my,+60172342006,Asia/Kuala_Lumpur',
+    'shp-vip-2007,nurul.huda@shopee-buyer.my,+60189902007,Asia/Kuala_Lumpur',
+    'aa-intl-2008,kevin.chong@airasia-guest.my,+447700902008,Europe/London',
+    'mb-intl-2009,farah.ali@maybank-client.my,+12125552009,America/New_York',
+    'grab-sg-2010,melissa.lim@grab-user.my,+6581232010,Asia/Singapore'
+  ].join('\n');
+}
+
+export function buildInvalidSampleCsvContent(): string {
+  return [
+    'recipientId,email,phone,timezone',
+    ',missing.id@example.com,+60123459001,Asia/Kuala_Lumpur',
+    'err-email-02,not-an-email,+60123459002,Asia/Kuala_Lumpur',
+    'err-phone-03,bad.phone@example.com,abc-123,Asia/Kuala_Lumpur',
+    'err-cols-04,only-two-columns',
+    'err-both-05,bad@@mail.com,123,Asia/Kuala_Lumpur'
   ].join('\n');
 }
