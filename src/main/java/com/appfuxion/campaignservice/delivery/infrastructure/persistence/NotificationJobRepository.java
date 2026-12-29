@@ -18,22 +18,19 @@ public interface NotificationJobRepository extends JpaRepository<NotificationJob
     List<NotificationJob> findByCampaignIdAndStatus(String campaignId, JobStatus status);
 
     @Query("""
-            SELECT j FROM NotificationJob j
-            WHERE j.campaignId = :campaignId
-              AND j.status = 'PENDING'
+            SELECT j FROM NotificationJob j, Campaign c
+            WHERE c.id = j.campaignId
+              AND c.status = com.appfuxion.campaignservice.campaign.domain.CampaignStatus.RUNNING
+              AND (:campaignId IS NULL OR j.campaignId = :campaignId)
+              AND j.status IN (
+                com.appfuxion.campaignservice.delivery.domain.JobStatus.PENDING,
+                com.appfuxion.campaignservice.delivery.domain.JobStatus.DELAYED
+              )
               AND (j.nextRetryAt IS NULL OR j.nextRetryAt <= :now)
+            ORDER BY j.createdAt ASC, j.id ASC
             """)
-    List<NotificationJob> findReadyToDispatch(@Param("campaignId") String campaignId, @Param("now") Instant now);
-
-    @Query("""
-            SELECT j FROM NotificationJob j
-            WHERE j.status IN :statuses
-              AND j.nextRetryAt IS NOT NULL
-              AND j.nextRetryAt <= :now
-            ORDER BY j.nextRetryAt ASC
-            """)
-    List<NotificationJob> findDueForRetryOrDnd(
-            @Param("statuses") Collection<JobStatus> statuses,
+    List<NotificationJob> findDispatchable(
+            @Param("campaignId") String campaignId,
             @Param("now") Instant now,
             Pageable pageable);
 

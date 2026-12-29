@@ -23,11 +23,36 @@ export const mobileApi = axios.create({
   timeout: 6000
 });
 
-export async function fetchActiveCampaigns(): Promise<MobileCampaignSummary[]> {
-  const { data } = await mobileApi.get<{ content: MobileCampaignSummary[] }>('/campaigns', {
-    params: { page: 0, size: 25 }
+type CampaignPage = { content: MobileCampaignSummary[]; last: boolean };
+
+async function fetchCampaignPage(page: number, size: number, status?: string) {
+  const { data } = await mobileApi.get<CampaignPage>('/campaigns', {
+    params: { page, size, ...(status ? { status } : {}) }
   });
-  return data.content;
+  return data;
+}
+
+async function fetchByStatus(status: string): Promise<MobileCampaignSummary[]> {
+  const campaigns: MobileCampaignSummary[] = [];
+  for (let page = 0; ; page++) {
+    const result = await fetchCampaignPage(page, 100, status);
+    campaigns.push(...result.content);
+    if (result.last || result.content.length === 0) return campaigns;
+  }
+}
+
+export async function fetchActiveCampaigns(): Promise<MobileCampaignSummary[]> {
+  // Include active campaigns even when newer completed campaigns fill the first page.
+  const [running, scheduled, recent] = await Promise.all([
+    fetchByStatus('RUNNING'),
+    fetchByStatus('SCHEDULED'),
+    fetchCampaignPage(0, 25)
+  ]);
+  const byId = new Map<string, MobileCampaignSummary>();
+  for (const campaign of [...recent.content, ...scheduled, ...running]) {
+    byId.set(campaign.id, campaign);
+  }
+  return [...byId.values()].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
 export function computeHealthStatus(c: MobileCampaignSummary): {

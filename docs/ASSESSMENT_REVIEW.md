@@ -19,9 +19,10 @@ This review uses the repository README, engineering notes, design documents, UI 
 ## Checks run
 
 - `frontend`: `npm run lint` and `npm run build`
-- `mobile`: `npm run typecheck`
+- `mobile`: `npm run typecheck` and Android Expo export
 - Maven tests for `StreamingCsvParserTest`, `RuleEngineTest` and `TokenBucketRateLimiterTest`
 - Maven test for `CampaignApiIntegrationTest`
+- The integration test exercises campaign creation, status filtering and retrying a failed delivery.
 
 ## UI data and limits
 
@@ -30,6 +31,15 @@ This review uses the repository README, engineering notes, design documents, UI 
 - Tenant quota values, campaign status, suppression records and delivery details come from the existing endpoints.
 - Policy descriptions are informational. No policy editing controls were added.
 - Large CSV previews check a bounded sample. The server validates the complete upload.
+- Mobile monitoring fetches all running and scheduled pages plus the latest 25 campaigns, deduplicated by ID.
+- Dispatch reads at most 200 jobs per query. Remaining eligible jobs are picked up by subsequent polls.
+
+## Remaining limitations
+
+- Campaign creation streams CSV rows into the database during the HTTP request. Delivery runs asynchronously, but large uploads do not receive an immediate 202 response.
+- End-to-end processing of two million recipients has not been measured. The bounded dispatch change does not establish that capacity.
+- Physical-device notification delivery, offline recovery and screen layouts still need device verification.
+- Independent assessment of security and tenant isolation remains necessary before production use.
 
 ## Submission verification
 

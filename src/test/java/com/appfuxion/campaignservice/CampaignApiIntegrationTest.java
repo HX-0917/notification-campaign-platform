@@ -7,12 +7,14 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -31,6 +33,36 @@ class CampaignApiIntegrationTest {
 
     @Autowired
     private ProviderNotificationLogRepository providerLogRepository;
+
+    @Autowired
+    private JdbcTemplate jdbc;
+
+    @Test
+    void retriesFailedDeliveries() throws Exception {
+        MockMultipartFile file = new MockMultipartFile(
+                "file", "recipients.csv", "text/csv",
+                "recipientId,email,phone\nretry-test-01,retry@example.com,+60123450004\n"
+                        .getBytes(StandardCharsets.UTF_8));
+        MvcResult result = mockMvc.perform(multipart("/campaigns")
+                        .file(file)
+                        .param("tenantId", "tenant-maybank-01")
+                        .param("name", "Retry fixture")
+                        .param("channel", "EMAIL")
+                        .param("messageTemplate", "Retry fixture message")
+                        .param("scheduledAt", Instant.now().plusSeconds(86400).toString()))
+                .andExpect(status().isAccepted())
+                .andReturn();
+        String id = objectMapper.readTree(result.getResponse().getContentAsString())
+                .get("campaignId").asText();
+        jdbc.update("UPDATE notification_jobs SET status = 'FAILED' WHERE campaign_id = ?", id);
+        jdbc.update("UPDATE campaigns SET status = 'FAILED', failed_count = 1 WHERE id = ?", id);
+
+        mockMvc.perform(post("/campaigns/{id}/retry-failures", id))
+                .andExpect(status().isAccepted())
+                .andExpect(jsonPath("$.campaignId").value(id))
+                .andExpect(jsonPath("$.retriedJobsCount").value(1))
+                .andExpect(jsonPath("$.status").value("RUNNING"));
+    }
 
     @Test
     void createsCampaignProcessesAsyncAndEnforcesSuppressionAndQuota() throws Exception {
@@ -82,6 +114,16 @@ class CampaignApiIntegrationTest {
         mockMvc.perform(get("/campaigns").param("search", "Security Alert"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[0].id").value(campaignId));
+
+        mockMvc.perform(get("/campaigns").param("status", "COMPLETED").param("size", "1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].status").value("COMPLETED"))
+                .andExpect(jsonPath("$.last").exists());
+
+        mockMvc.perform(post("/campaigns/{id}/retry-failures", campaignId))
+                .andExpect(status().isAccepted())
+                .andExpect(jsonPath("$.campaignId").value(campaignId))
+                .andExpect(jsonPath("$.retriedJobsCount").value(0));
 
         // Verify quota exceeded tenant is rejected with 422
         MockMultipartFile quotaFile = new MockMultipartFile(

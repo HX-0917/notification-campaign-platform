@@ -5,7 +5,6 @@ import com.appfuxion.campaignservice.campaign.domain.CampaignStatus;
 import com.appfuxion.campaignservice.campaign.domain.OutboxEvent;
 import com.appfuxion.campaignservice.campaign.infrastructure.persistence.CampaignRepository;
 import com.appfuxion.campaignservice.campaign.infrastructure.persistence.OutboxEventRepository;
-import com.appfuxion.campaignservice.delivery.domain.JobStatus;
 import com.appfuxion.campaignservice.delivery.domain.NotificationJob;
 import com.appfuxion.campaignservice.delivery.infrastructure.persistence.NotificationJobRepository;
 import org.slf4j.Logger;
@@ -51,7 +50,7 @@ public class OutboxAndRetryScheduler {
                 if (campaign != null && campaign.getStatus() == CampaignStatus.SCHEDULED && !campaign.isDueForExecution(now)) {
                     continue; // Wait until scheduled_at arrives
                 }
-                List<NotificationJob> jobs = jobRepository.findReadyToDispatch(campaignId, now);
+                List<NotificationJob> jobs = jobRepository.findDispatchable(campaignId, now, PageRequest.of(0, 200));
                 int submitted = 0;
                 for (NotificationJob job : jobs) {
                     if (workerPool.trySubmit(job.getPartitionKey(), job.getId())) {
@@ -79,19 +78,10 @@ public class OutboxAndRetryScheduler {
         for (Campaign campaign : dueCampaigns) {
             campaign.markRunning();
             campaignRepository.save(campaign);
-            List<NotificationJob> ready = jobRepository.findReadyToDispatch(campaign.getId(), now);
-            for (NotificationJob job : ready) {
-                if (!workerPool.trySubmit(job.getPartitionKey(), job.getId())) {
-                    break;
-                }
-            }
         }
 
-        List<NotificationJob> dueJobs = jobRepository.findDueForRetryOrDnd(
-                List.of(JobStatus.PENDING, JobStatus.DELAYED),
-                now,
-                PageRequest.of(0, 200)
-        );
+        // Revisit the remaining jobs after each bounded dispatch batch.
+        List<NotificationJob> dueJobs = jobRepository.findDispatchable(null, now, PageRequest.of(0, 200));
         for (NotificationJob job : dueJobs) {
             if (!workerPool.trySubmit(job.getPartitionKey(), job.getId())) {
                 break; // Back-pressure: wait for next poll cycle

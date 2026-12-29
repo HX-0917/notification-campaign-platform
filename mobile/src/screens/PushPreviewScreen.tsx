@@ -7,16 +7,18 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
+  useWindowDimensions,
   View
 } from 'react-native';
 
 const DEVICE_WIDTHS = [
-  { label: 'Compact (320dp)', width: 300 },
-  { label: 'Standard (375dp)', width: 345 },
-  { label: 'Wide (430dp)', width: 390 }
+  { label: 'Compact (320dp)', width: 320 },
+  { label: 'Standard (375dp)', width: 375 },
+  { label: 'Wide (430dp)', width: 430 }
 ] as const;
 
 export function PushPreviewScreen() {
+  const { width: screenWidth } = useWindowDimensions();
   const [title, setTitle] = useState('Security Alert: New Login Detected');
   const [body, setBody] = useState(
     'Hi {{recipientId}}, we noticed a sign-in from Kuala Lumpur on iOS. Tap to review activity or freeze card.'
@@ -25,7 +27,7 @@ export function PushPreviewScreen() {
   const [collapsed, setCollapsed] = useState(false);
   const [deviceIndex, setDeviceIndex] = useState(1);
 
-  const previewWidth = DEVICE_WIDTHS[deviceIndex].width;
+  const previewWidth = Math.min(DEVICE_WIDTHS[deviceIndex].width, Math.max(0, screenWidth - 32));
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>

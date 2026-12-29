@@ -46,7 +46,8 @@ export function CampaignHealthScreen() {
       try {
         const live = await fetchActiveCampaigns();
         setOfflineFallback(false);
-        await saveCampaignsToOfflineCache(live);
+        // A cache write failure should not hide a successful live response.
+        await saveCampaignsToOfflineCache(live).catch(() => {});
         return live;
       } catch {
         setOfflineFallback(true);
@@ -97,7 +98,7 @@ export function CampaignHealthScreen() {
         ListHeaderComponent={
           <View style={styles.listHeader}>
             <Text style={styles.sectionTitle}>Campaign Health</Text>
-            <Text style={styles.subtitle}>Delivery overview for the latest {campaigns.length} campaigns</Text>
+            <Text style={styles.subtitle}>Delivery overview for {campaigns.length} active and recent campaigns</Text>
             <View style={styles.statsRow}>
               {([
                 ['Sent', totals.sent, '#059669'],
@@ -110,7 +111,7 @@ export function CampaignHealthScreen() {
                 </View>
               ))}
             </View>
-            <Text style={styles.listTitle}>Recent campaigns</Text>
+            <Text style={styles.listTitle}>Active and recent campaigns</Text>
             <Text style={styles.subtitle}>Pull down to refresh. Select Push Previewer below to preview a notification.</Text>
           </View>
         }
