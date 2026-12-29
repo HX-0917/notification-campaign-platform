@@ -160,22 +160,20 @@ export function CreateCampaignModal({ open, onClose }: { open: boolean; onClose:
           <label className="field-label">Campaign name
             <input className="field" value={name} onChange={(e) => setName(e.target.value)} placeholder="Enter campaign name" />
           </label>
-        </section>
-        <section className="form-panel space-y-4">
-          <h3 className="section-title">Message & channel</h3>
-          <p className="field-label">Delivery channel</p>
+          <div><p className="field-label">Delivery channel</p>
           <div className="flex flex-wrap gap-2">{channels.map(({ value, label, icon: Icon }) =>
             <button type="button" key={value} aria-pressed={channel === value} onClick={() => setChannel(value)}
               className={channel === value ? 'primary-button' : 'secondary-button'}><Icon size={16} />{label}</button>)}</div>
+          </div>
+        </section>
+        <section className="form-panel space-y-4">
+          <h3 className="section-title">Message template</h3>
           <div className="rounded-lg bg-[#f0eff9] p-4"><p className="text-xs font-semibold text-slate-600">Template preview</p>
             <p className="mt-2 whitespace-pre-wrap break-words text-sm">{message || 'Add your message in the next step.'}</p></div>
         </section></div>}
         {step === 1 && <section className="form-panel space-y-4">
           <h3 className="section-title">Message & channel</h3>
-          <div><p className="field-label">Delivery channel</p><div className="mt-2 flex flex-wrap gap-2">
-            {channels.map(({ value, label, icon: Icon }) => <button type="button" key={value} aria-pressed={channel === value}
-              onClick={() => setChannel(value)} className={channel === value ? 'primary-button' : 'secondary-button'}><Icon size={16} />{label}</button>)}
-          </div></div>
+          <p className="page-description">Delivery channel: {channel}</p>
           <label className="field-label">Message template
             <textarea className="field min-h-28" value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Write your message" />
           </label>

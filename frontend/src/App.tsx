@@ -27,6 +27,9 @@ export function App() {
   const { activeView, setActiveView, isMobileMenuOpen, setMobileMenuOpen, setCreateModalOpen,
     isCreateModalOpen, wsConnected, toast, clearToast } = useDashboardStore();
   useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, [activeView]);
+  useEffect(() => {
     if (!toast) return;
     const timer = window.setTimeout(clearToast, 5000);
     return () => window.clearTimeout(timer);
