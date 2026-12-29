@@ -6,6 +6,14 @@ import type { Tenant } from '../types/campaign';
 import { DataState } from './DataState';
 import { TenantMark } from './TenantMark';
 
+const percentFormatter = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });
+
+function formatQuotaPercent(percent: number) {
+  if (percent > 0 && percent < 0.01) return '<0.01%';
+  if (percent < 100 && percent >= 99.995) return '<100%';
+  return `${percentFormatter.format(percent)}%`;
+}
+
 function QuotaBar({ label, used, limit }: { label: string; used: number; limit: number }) {
   const percent = limit > 0 ? used * 100 / limit : 0;
   const full = used >= limit;
@@ -16,11 +24,11 @@ function QuotaBar({ label, used, limit }: { label: string; used: number; limit: 
     </div>
     <div className="flex items-center gap-2">
       <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100}
-        aria-valuenow={Math.min(100, Math.round(percent))} className="h-2 flex-1 overflow-hidden rounded-full bg-[#e8e6f5]">
+        aria-valuenow={Math.min(100, percent)} aria-valuetext={limit > 0 ? formatQuotaPercent(percent) : 'No quota'} className="h-2 flex-1 overflow-hidden rounded-full bg-[#e8e6f5]">
         <div className={`h-full rounded-full ${full ? 'bg-red-500' : percent >= 80 ? 'bg-amber-500' : 'bg-[#6c4cf6]'}`}
           style={{ width: `${Math.min(100, percent)}%` }} />
       </div>
-      <span className="text-xs font-semibold tabular-nums">{limit > 0 ? `${Math.round(percent)}%` : 'No quota'}</span>
+      <span className="text-xs font-semibold tabular-nums">{limit > 0 ? formatQuotaPercent(percent) : 'No quota'}</span>
     </div>
   </div>;
 }
