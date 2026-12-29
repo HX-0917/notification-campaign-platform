@@ -59,17 +59,19 @@ export function CampaignDetailModal({
 }: CampaignDetailModalProps) {
   const queryClient = useQueryClient();
   const openPushPreview = useMobileStore((s) => s.openPushPreview);
+  const isOfflineFallback = useMobileStore((s) => s.isOfflineFallback);
   const [retryFeedback, setRetryFeedback] = useState<{ kind: 'success' | 'error'; text: string } | null>(null);
 
   useEffect(() => {
     setRetryFeedback(null);
   }, [campaign?.id]);
 
-  const { data: detail, isLoading, isError } = useQuery({
+  const { data: detail, isLoading, isError, isFetching, refetch } = useQuery({
     queryKey: ['mobile-campaign-detail', campaign?.id],
     queryFn: () => fetchCampaignDetail(campaign!.id),
-    enabled: Boolean(campaign),
-    refetchInterval: 4000
+    enabled: Boolean(campaign) && !isOfflineFallback,
+    retry: false,
+    refetchInterval: (query) => (query.state.status === 'error' ? false : 4000)
   });
 
   const retryMutation = useMutation({
@@ -155,11 +157,19 @@ export function CampaignDetailModal({
         </View>
 
         <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
-          {isError && (
+          {(isError || isOfflineFallback) && (
             <View style={styles.offlineBanner}>
               <Text style={styles.offlineText}>
                 Live telemetry unavailable (offline/cached view)
               </Text>
+              <TouchableOpacity
+                style={styles.bannerRetryBtn}
+                disabled={isFetching}
+                onPress={() => { void refetch(); }}
+                activeOpacity={0.7}
+              >
+                <Text style={styles.bannerRetryText}>{isFetching ? 'Retrying…' : 'Retry'}</Text>
+              </TouchableOpacity>
             </View>
           )}
 
@@ -403,6 +413,10 @@ const styles = StyleSheet.create({
   scroll: { flex: 1 },
   content: { padding: 16, gap: 12, paddingBottom: 28 },
   offlineBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
     backgroundColor: '#fef3c7',
     borderWidth: 1,
     borderColor: '#fde68a',
@@ -410,7 +424,16 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal: 12
   },
-  offlineText: { color: '#92400e', fontSize: 12, fontWeight: '600', textAlign: 'center' },
+  offlineText: { flex: 1, color: '#92400e', fontSize: 12, fontWeight: '600' },
+  bannerRetryBtn: {
+    backgroundColor: '#ffffff',
+    borderWidth: 1,
+    borderColor: '#f59e0b',
+    borderRadius: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 4
+  },
+  bannerRetryText: { color: '#b45309', fontSize: 11, fontWeight: '700' },
   card: {
     backgroundColor: '#ffffff',
     borderRadius: 16,

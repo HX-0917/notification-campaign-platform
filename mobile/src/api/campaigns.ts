@@ -1,4 +1,5 @@
 import axios from 'axios';
+import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 
 export interface MobileCampaignSummary {
@@ -107,12 +108,26 @@ export function renderPushTemplate(template: string, recipient: SampleRecipient)
     .replace(/\{\{?\s*phone\s*\}\}?/gi, phone);
 }
 
-const DEFAULT_BASE_URL =
-  Platform.OS === 'android' ? 'http://10.0.2.2:8080' : 'http://localhost:8080';
+function resolveDefaultBaseUrl(): string {
+  if (process.env.EXPO_PUBLIC_API_URL) {
+    return process.env.EXPO_PUBLIC_API_URL;
+  }
+  if (Platform.OS === 'web') {
+    return 'http://localhost:8080';
+  }
+  const hostUri = Constants.expoConfig?.hostUri;
+  if (hostUri) {
+    const host = hostUri.split(':')[0];
+    if (host && host !== 'localhost' && host !== '127.0.0.1') {
+      return `http://${host}:8080`;
+    }
+  }
+  return Platform.OS === 'android' ? 'http://10.0.2.2:8080' : 'http://localhost:8080';
+}
 
 export const mobileApi = axios.create({
-  baseURL: process.env.EXPO_PUBLIC_API_URL || DEFAULT_BASE_URL,
-  timeout: 6000
+  baseURL: resolveDefaultBaseUrl(),
+  timeout: 3500
 });
 
 type CampaignPage = { content: MobileCampaignSummary[]; last: boolean };

@@ -91,6 +91,7 @@ export function PushPreviewScreen() {
     queryKey: ['mobile-campaign-detail', selectedCampaignId],
     queryFn: () => fetchCampaignDetail(selectedCampaignId!),
     enabled: Boolean(selectedCampaignId),
+    retry: false,
     staleTime: 10000
   });
 
