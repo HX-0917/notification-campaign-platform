@@ -22,5 +22,6 @@ Thumbs.db
 
 # Logs & temporary files
 *.log
+*.tsbuildinfo
 logs/
 scripts/generated-*.csv

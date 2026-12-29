@@ -11,6 +11,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 import java.time.Instant;
+import java.util.Locale;
 import java.util.UUID;
 
 @Entity
@@ -84,7 +85,7 @@ public class Campaign {
         }
         Instant now = Instant.now();
         Campaign campaign = new Campaign();
-        campaign.id = UUID.randomUUID().toString();
+        campaign.id = generateReadableId(tenantId.value(), channel, name);
         campaign.tenantId = tenantId.value();
         campaign.name = name.trim();
         campaign.channel = channel;
@@ -98,6 +99,32 @@ public class Campaign {
         campaign.createdAt = now;
         campaign.updatedAt = now;
         return campaign;
+    }
+
+    private static String generateReadableId(String tenantId, Channel channel, String name) {
+        String tenantSlug = slugify(tenantId.replaceFirst("^tenant-", "").replaceFirst("-\\d+$", ""), 12, "tenant");
+        String channelSlug = channel.name().toLowerCase(Locale.ROOT);
+        String nameSlug = slugify(name, 22, "campaign");
+        String suffix = UUID.randomUUID().toString().replace("-", "").substring(0, 6);
+        String candidate = "cmp-" + tenantSlug + "-" + channelSlug + "-" + nameSlug + "-" + suffix;
+        return candidate.length() <= 64 ? candidate : candidate.substring(0, 64);
+    }
+
+    private static String slugify(String raw, int maxLen, String fallback) {
+        if (raw == null || raw.isBlank()) {
+            return fallback;
+        }
+        String slug = raw.toLowerCase(Locale.ROOT)
+                .replaceAll("[^a-z0-9]+", "-")
+                .replaceAll("^-+|-+$", "");
+        if (slug.isEmpty()) {
+            return fallback;
+        }
+        if (slug.length() <= maxLen) {
+            return slug;
+        }
+        String cut = slug.substring(0, maxLen).replaceAll("-+$", "");
+        return cut.isEmpty() ? fallback : cut;
     }
 
     public void attachInitialCounts(int total, int skipped, int delayed) {
