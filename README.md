@@ -84,13 +84,47 @@ Open **`http://localhost:5173`** (proxied to `http://localhost:8080`).
 ---
 
 ### 3. Start the Mobile Monitoring App (Part 2 — React Native Expo)
-```bash
+
+Start the Spring Boot backend first using the instructions above. Open a second
+terminal at the repository root. These relative commands work from any checkout
+location.
+
+```powershell
 cd mobile
-npm install
+npm ci
 npx expo start
 ```
-- Scan the QR code with **Expo Go** (or press `w` for web preview).
-- Features: FaceID/TouchID Biometric Gate, Pull-to-Refresh Campaign Health (Green `HEALTHY` / Red `HIGH_FAILURE`), Local Failure Alert (`> 20%`), SQLite Offline Cache, and Push Notification Previewer across screen widths and collapsed/expanded states.
+
+If the terminal is already in `mobile`, skip `cd mobile`. The required Expo
+packages are included in the lockfile. If Metro has a stale cache, restart with
+`npx expo start -c`.
+
+#### Connect to the backend
+
+- **Physical phone** — Connect the phone and computer to the same Wi-Fi. On
+  Windows, use `ipconfig` to find the computer's Wi-Fi IPv4 address. Replace
+  the example address below with that address and start Expo in the same terminal.
+  The backend must be reachable from the phone on port 8080.
+
+  ```powershell
+  $env:EXPO_PUBLIC_API_URL="http://192.168.1.100:8080"
+  npx expo start
+  ```
+
+- **Android Studio emulator** — The default API URL is `http://10.0.2.2:8080`.
+  Start the emulator first, then press `a` in Expo.
+- **iOS simulator on macOS** — The default API URL is `http://localhost:8080`.
+  Start the simulator, then press `i` in Expo.
+
+Scan the QR code with an SDK-compatible **Expo Go** app on a physical phone.
+`localhost` on a phone refers to the phone itself. If Expo reports that no
+Android device is connected, use the QR code or start an emulator before pressing
+`a`. Restart Expo after changing `EXPO_PUBLIC_API_URL`, then pull down to refresh
+the campaign list. Clear the override in PowerShell with
+`Remove-Item Env:EXPO_PUBLIC_API_URL` when returning to the emulator default.
+
+Features include biometric access, pull-to-refresh campaign health, local failure
+alerts, SQLite offline cache, and a push notification previewer.
 
 ---
 
