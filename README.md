@@ -101,13 +101,14 @@ packages are included in the lockfile. If Metro has a stale cache, restart with
 
 #### Connect to the backend
 
-- **Physical phone** — Connect the phone and computer to the same Wi-Fi. On
-  Windows, use `ipconfig` to find the computer's Wi-Fi IPv4 address. Replace
-  the example address below with that address and start Expo in the same terminal.
+- **Physical phone** — Connect the phone and computer to the same Wi-Fi. If Expo
+  is running, press `Ctrl+C` first. The example below uses `192.168.0.104`,
+  as in the reported Metro address. On Windows, use `ipconfig` to confirm the
+  computer's current Wi-Fi IPv4 address and replace it if it has changed.
   The backend must be reachable from the phone on port 8080.
 
   ```powershell
-  $env:EXPO_PUBLIC_API_URL="http://192.168.1.100:8080"
+  $env:EXPO_PUBLIC_API_URL="http://192.168.0.104:8080"
   npx expo start
   ```
 
