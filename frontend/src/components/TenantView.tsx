@@ -40,7 +40,7 @@ function TenantCard({ tenant: t }: { tenant: Tenant }) {
     <QuotaBar label="Monthly campaigns" used={t.campaignsUsedThisMonth} limit={t.monthlyCampaignLimit} />
     <button type="button" className="secondary-button mt-auto justify-center" onClick={() => {
       setFilter({ tenantId: t.id, channel: '', status: '', search: '', page: 0 });
-      setActiveView('campaigns');
+      setActiveView('directory');
     }}>View campaigns <ArrowRight size={15} /></button>
   </article>;
 }
@@ -53,8 +53,6 @@ export function TenantView() {
   const used = list.reduce((sum, t) => sum + t.messagesUsedThisMonth, 0);
   const limit = list.reduce((sum, t) => sum + t.monthlyMessageLimit, 0);
   return <>
-    <div><h1 className="page-title">Tenants & Quotas</h1>
-      <p className="page-description">Review tenant allocations and monthly usage.</p></div>
     <DataState loading={tenants.isLoading} error={tenants.isError && !tenants.data} onRetry={tenants.refetch} label="tenants" />
     {tenants.isError && tenants.data && <p role="alert" className="text-sm text-amber-700">Showing the last available tenant data.</p>}
     {tenants.data && <>
@@ -72,7 +70,7 @@ export function TenantView() {
               ? <button className="text-link" onClick={() => running.refetch()}>Retry count</button>
               : <p className="text-2xl font-bold">{running.data?.totalElements.toLocaleString() ?? '—'}</p>}</div></div>
       </section>
-      <section className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
+      <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {list.map((t) => <TenantCard key={t.id} tenant={t} />)}
       </section>
       {!list.length && <p className="empty-panel">No tenants are available.</p>}

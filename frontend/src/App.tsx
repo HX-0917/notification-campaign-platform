@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
-import { AlertCircle, Bell, Building2, CheckCircle2, LayoutDashboard, Menu, Plus, Radio, ShieldCheck, X } from 'lucide-react';
+import { AlertCircle, Bell, Building2, CheckCircle2, LayoutDashboard, Menu, Plus, Radio, Send, ShieldCheck, X } from 'lucide-react';
 import { CampaignDashboard } from './components/CampaignDashboard';
+import { CampaignDirectory } from './components/CampaignDirectory';
 import { TenantView } from './components/TenantView';
 import { ComplianceView } from './components/ComplianceView';
 import { CreateCampaignModal } from './components/CreateCampaignModal';
@@ -8,10 +9,18 @@ import { useCampaignWebSocket } from './hooks/useCampaignWebSocket';
 import { useDashboardStore, type ActiveView } from './store/useDashboardStore';
 
 const navigation = [
-  { id: 'campaigns', label: 'Campaign Dashboard', icon: LayoutDashboard },
-  { id: 'tenants', label: 'Tenants & Quotas', icon: Building2 },
-  { id: 'compliance', label: 'Compliance & Rules', icon: ShieldCheck }
+  { id: 'campaigns', label: 'Dashboard', icon: LayoutDashboard },
+  { id: 'directory', label: 'Campaigns', icon: Send },
+  { id: 'tenants', label: 'Tenants', icon: Building2 },
+  { id: 'compliance', label: 'Compliance', icon: ShieldCheck }
 ] as const;
+
+const headings: Record<ActiveView, { title: string; description: string }> = {
+  campaigns: { title: 'Campaign Dashboard', description: 'Monitor and manage your notification campaigns.' },
+  directory: { title: 'Campaigns', description: 'Search campaigns and inspect delivery details.' },
+  tenants: { title: 'Tenants & Quotas', description: 'Manage tenants and monitor quota usage.' },
+  compliance: { title: 'Compliance & Rules', description: 'Review system rules and campaign policies.' }
+};
 
 export function App() {
   useCampaignWebSocket();
@@ -37,13 +46,13 @@ export function App() {
         <p className="mb-3 px-3 text-xs font-semibold uppercase tracking-widest text-slate-400">Workspace</p>
         {navigation.map(({ id, label, icon: Icon }) => (
           <button key={id} type="button" aria-current={activeView === id ? 'page' : undefined}
-            onClick={() => setActiveView(id as ActiveView)}
-            className={`nav-item ${activeView === id ? 'nav-item-active' : ''}`}>
+            onClick={() => setActiveView(id)}
+            className={`nav-item ${activeView === id && !isCreateModalOpen ? 'nav-item-active' : ''}`}>
             <Icon size={19} aria-hidden="true" />{label}
           </button>
         ))}
         <button type="button" onClick={() => { setMobileMenuOpen(false); setCreateModalOpen(true); }}
-          className="nav-item mt-5"><Plus size={19} />Create Campaign</button>
+          className={`nav-item mt-5 ${isCreateModalOpen ? 'nav-item-active' : ''}`}><Plus size={19} />Create Campaign</button>
       </nav>
       <div className="mx-4 mb-5 rounded-xl border border-white/10 bg-white/5 p-3 text-xs text-slate-300">
         <div className="flex items-center gap-2"><span className={`h-2 w-2 rounded-full ${wsConnected ? 'bg-emerald-400' : 'bg-amber-400'}`} />
@@ -53,18 +62,19 @@ export function App() {
   );
   return (
     <div className="min-h-screen">
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-60 lg:block">{sidebar}</aside>
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[216px] lg:block">{sidebar}</aside>
       {isMobileMenuOpen && <div className="fixed inset-0 z-50 lg:hidden">
         <button type="button" aria-label="Close navigation" className="absolute inset-0 bg-slate-950/50" onClick={() => setMobileMenuOpen(false)} />
         <aside className="relative h-full w-60 max-w-full">{sidebar}</aside>
       </div>}
-      <div className="min-w-0 lg:pl-60">
-        <header className="sticky top-0 z-30 border-b border-[#e1e2ef] bg-white/95 backdrop-blur">
-          <div className="mx-auto flex max-w-[1600px] items-center justify-between gap-3 px-4 py-3 sm:px-7 lg:px-9">
-            <div className="flex items-center gap-3">
+      <div className="min-w-0 lg:pl-[216px]">
+        <main className="mx-auto max-w-[1600px] space-y-6 px-4 py-6 sm:px-7 lg:px-8 lg:py-7">
+          <header className="flex flex-wrap items-start justify-between gap-3">
+            <div className="flex items-start gap-3">
               <button type="button" aria-label="Open navigation" aria-expanded={isMobileMenuOpen} onClick={() => setMobileMenuOpen(true)}
                 className="secondary-button lg:hidden"><Menu size={18} /></button>
-              <span className="hidden text-sm font-medium text-slate-600 sm:inline">Operations workspace</span>
+              <div><h1 className="page-title">{headings[activeView].title}</h1>
+                <p className="page-description">{headings[activeView].description}</p></div>
             </div>
             <div className="flex items-center gap-3">
               <span className="hidden items-center gap-2 text-xs font-medium text-slate-600 sm:inline-flex">
@@ -73,10 +83,9 @@ export function App() {
               </span>
               <button type="button" className="primary-button" onClick={() => setCreateModalOpen(true)}><Plus size={17} />Create Campaign</button>
             </div>
-          </div>
-        </header>
-        <main className="mx-auto max-w-[1600px] space-y-6 px-4 py-6 sm:px-7 lg:px-9 lg:py-8">
+          </header>
           {activeView === 'campaigns' && <CampaignDashboard />}
+          {activeView === 'directory' && <CampaignDirectory />}
           {activeView === 'tenants' && <TenantView />}
           {activeView === 'compliance' && <ComplianceView />}
         </main>

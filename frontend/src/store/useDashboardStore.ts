@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import type { CampaignStatus, Channel } from '../types/campaign';
 
-export type ActiveView = 'campaigns' | 'tenants' | 'compliance';
+export type ActiveView = 'campaigns' | 'directory' | 'tenants' | 'compliance';
 
 export interface ToastMessage {
   id: number;

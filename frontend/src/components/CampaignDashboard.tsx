@@ -3,8 +3,6 @@ import { ArrowRight, Clock3, Send, TrendingUp, Users } from 'lucide-react';
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { fetchCampaigns } from '../api/campaigns';
 import { useDashboardStore } from '../store/useDashboardStore';
-import { CampaignDetailPanel } from './CampaignDetailPanel';
-import { CampaignListTable } from './CampaignListTable';
 import { DataState } from './DataState';
 import { CampaignStatusBadge, ChannelBadge } from './StatusBadge';
 import type { CampaignSummary } from '../types/campaign';
@@ -35,7 +33,7 @@ export function CampaignDashboard() {
     queryFn: () => fetchCampaigns({ page: 0, size: 50 }),
     refetchInterval: 4000
   });
-  const { selectedCampaignId, setSelectedCampaignId } = useDashboardStore();
+  const { setSelectedCampaignId, setActiveView, resetFilters } = useDashboardStore();
   const campaigns = data?.content ?? [];
   const sent = campaigns.reduce((sum, c) => sum + c.sentCount, 0);
   const recipients = campaigns.reduce((sum, c) => sum + c.totalRecipients, 0);
@@ -47,16 +45,15 @@ export function CampaignDashboard() {
     { label: 'Pending queue', value: pending.toLocaleString(), icon: Clock3, tone: 'amber', note: 'Latest 50 campaigns' }
   ];
   const inspect = (id: string) => {
+    resetFilters();
     setSelectedCampaignId(id);
-    window.setTimeout(() => document.getElementById('campaign-inspector')?.scrollIntoView({ behavior: 'smooth' }), 0);
+    setActiveView('directory');
   };
   return <>
-    <div><h1 className="page-title">Campaign Dashboard</h1>
-      <p className="page-description">Monitor and manage your notification campaigns.</p></div>
     <DataState loading={isLoading} error={isError && !data} onRetry={refetch} label="campaign overview" />
     {isError && data && <p role="alert" className="text-sm text-amber-700">Overview could not refresh. Showing the last available data.</p>}
     {data && <>
-      <section aria-label="Campaign summary" className="grid grid-cols-1 gap-4 sm:grid-cols-2 2xl:grid-cols-4">
+      <section aria-label="Campaign summary" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {metrics.map(({ label, value, icon: Icon, tone, note }) => <div key={label} className="surface-card flex items-start gap-4 p-5">
           <span className={`metric-icon metric-${tone}`}><Icon size={22} /></span>
           <div className="min-w-0"><p className="text-sm font-medium text-[#667085]">{label}</p>
@@ -64,7 +61,7 @@ export function CampaignDashboard() {
             <p className="mt-1 text-xs text-[#667085]">{note}</p></div>
         </div>)}
       </section>
-      <div className="grid gap-5 xl:grid-cols-[1.35fr_1fr]">
+      <div className="grid gap-5 lg:grid-cols-[1.35fr_1fr]">
         <section className="surface-card min-w-0 p-5">
           <h2 className="section-title">Campaign activity</h2>
           <p className="page-description">Last 7 days by campaign creation date</p>
@@ -80,8 +77,8 @@ export function CampaignDashboard() {
                 <XAxis dataKey="day" tick={{ fontSize: 12, fill: '#667085' }} />
                 <YAxis allowDecimals={false} width={48} tick={{ fontSize: 11, fill: '#667085' }} />
                 <Tooltip />
-                <Area type="linear" dataKey="sent" name="Sent" stroke="#6C4CF6" fill="#6C4CF6" fillOpacity={0.12} />
-                <Area type="linear" dataKey="failed" name="Failed" stroke="#EF4444" fill="#EF4444" fillOpacity={0.08} />
+                <Area type="monotone" dataKey="sent" name="Sent" stroke="#6C4CF6" fill="#6C4CF6" fillOpacity={0.12} dot={{ r: 3 }} />
+                <Area type="monotone" dataKey="failed" name="Failed" stroke="#EF4444" fill="#EF4444" fillOpacity={0.08} dot={{ r: 3 }} />
               </AreaChart>
             </ResponsiveContainer>
           </div> : <p className="empty-panel">Activity will appear after campaigns are created.</p>}
@@ -89,7 +86,7 @@ export function CampaignDashboard() {
         <section className="surface-card p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="section-title">Recent campaigns</h2>
-            <a href="#campaign-directory" className="text-link">View all <ArrowRight size={15} /></a>
+            <button type="button" onClick={() => { resetFilters(); setActiveView('directory'); }} className="text-link">View all <ArrowRight size={15} /></button>
           </div>
           {campaigns.length ? <div className="mt-3 divide-y divide-[#e8e8f2]">
             {campaigns.slice(0, 5).map((c) => <button type="button" key={c.id} onClick={() => inspect(c.id)}
@@ -103,9 +100,5 @@ export function CampaignDashboard() {
         </section>
       </div>
     </>}
-    <section id="campaign-directory" className="scroll-mt-20"><CampaignListTable /></section>
-    <section id="campaign-inspector" className="scroll-mt-20">
-      <CampaignDetailPanel campaignId={selectedCampaignId} latestCampaignId={campaigns[0]?.id ?? null} />
-    </section>
   </>;
 }

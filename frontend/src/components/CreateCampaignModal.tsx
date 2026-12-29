@@ -68,7 +68,7 @@ export function CreateCampaignModal({ open, onClose }: { open: boolean; onClose:
     onSuccess: (result) => {
       client.invalidateQueries({ queryKey: ['campaigns'] });
       client.invalidateQueries({ queryKey: ['tenants'] });
-      resetFilters(); setSelectedCampaignId(result.campaignId); setActiveView('campaigns');
+      resetFilters(); setSelectedCampaignId(result.campaignId); setActiveView('directory');
       showToast({ type: 'success', title: 'Campaign accepted',
         description: `${result.totalRecipients.toLocaleString()} recipients · ${result.status}` });
       reset(); onClose();
@@ -114,7 +114,7 @@ export function CreateCampaignModal({ open, onClose }: { open: boolean; onClose:
     const link = document.createElement('a'); link.href = url; link.download = 'sample-recipients.csv';
     link.click(); URL.revokeObjectURL(url);
   };
-  return <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#111a3a]/55 p-3 sm:p-6">
+  return <div className="fixed inset-0 z-50 flex bg-[#f7f7fc] lg:bg-transparent lg:pl-[216px]">
     <form ref={dialog} role="dialog" aria-modal="true" aria-labelledby="create-title" tabIndex={-1} onSubmit={submit}
       onKeyDown={(event) => {
         if (event.key === 'Escape') close();
@@ -128,24 +128,24 @@ export function CreateCampaignModal({ open, onClose }: { open: boolean; onClose:
           }
         }
       }}
-      className="flex max-h-[94dvh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[#e1e2ef] bg-[#f7f7fc] shadow-xl">
-      <div className="flex items-start justify-between gap-3 border-b border-[#e1e2ef] bg-white px-5 py-4 sm:px-7">
+      className="flex h-[100dvh] w-full flex-col overflow-hidden bg-[#f7f7fc]">
+      <div className="flex items-start justify-between gap-3 px-5 pb-3 pt-6 sm:px-8 lg:px-10">
         <div><h2 id="create-title" className="text-xl font-bold">Create Campaign</h2>
           <p className="page-description">Set up a notification campaign in four steps.</p></div>
         <button type="button" aria-label="Close" disabled={mutation.isPending} onClick={close} className="secondary-button"><X size={17} /></button>
       </div>
-      <ol className="grid grid-cols-4 gap-1 border-b border-[#e1e2ef] bg-white px-3 py-4 sm:gap-4 sm:px-7">
+      <ol className="relative grid grid-cols-4 gap-1 px-3 py-4 after:absolute after:left-[12%] after:right-[12%] after:top-[30px] after:h-0.5 after:bg-[#d9daeb] sm:gap-4 sm:px-8 lg:px-10">
         {steps.map((label, index) => <li key={label} aria-current={step === index ? 'step' : undefined}>
           <button type="button" disabled={index > step || mutation.isPending} onClick={() => { setStep(index); setError(''); }}
-            className={`flex w-full flex-col items-center gap-1.5 rounded-lg px-1 py-2 text-center text-xs font-semibold ${index === step ? 'bg-violet-50 text-violet-800' : 'text-slate-600'}`}>
-            <span className={`flex h-7 w-7 items-center justify-center rounded-full ${index <= step ? 'bg-[#6c4cf6] text-white' : 'bg-slate-100 text-slate-600'}`}>
+            className={`relative z-10 flex w-full flex-col items-center gap-1.5 rounded-lg px-1 py-2 text-center text-xs font-semibold ${index === step ? 'text-violet-800' : 'text-slate-600'}`}>
+            <span className={`flex h-7 w-7 items-center justify-center rounded-full border-2 border-[#f7f7fc] ${index <= step ? 'bg-[#6c4cf6] text-white' : 'bg-[#d9daeb] text-slate-600'}`}>
               {index < step ? <Check size={15} /> : index + 1}</span>{label}
           </button>
         </li>)}
       </ol>
-      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-5 sm:px-7">
+      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-5 sm:px-8 lg:px-10">
         {error && <div role="alert" className="flex gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800"><AlertCircle size={18} className="shrink-0" />{error}</div>}
-        {step === 0 && <section className="form-panel space-y-4">
+        {step === 0 && <div className="grid gap-4 xl:grid-cols-2"><section className="form-panel space-y-4">
           <h3 className="section-title">Campaign information</h3>
           <label className="field-label">Tenant
             <select className="field" value={tenantId} onChange={(e) => setTenantId(e.target.value)} disabled={tenants.isLoading}>
@@ -160,7 +160,16 @@ export function CreateCampaignModal({ open, onClose }: { open: boolean; onClose:
           <label className="field-label">Campaign name
             <input className="field" value={name} onChange={(e) => setName(e.target.value)} placeholder="Enter campaign name" />
           </label>
-        </section>}
+        </section>
+        <section className="form-panel space-y-4">
+          <h3 className="section-title">Message & channel</h3>
+          <p className="field-label">Delivery channel</p>
+          <div className="flex flex-wrap gap-2">{channels.map(({ value, label, icon: Icon }) =>
+            <button type="button" key={value} aria-pressed={channel === value} onClick={() => setChannel(value)}
+              className={channel === value ? 'primary-button' : 'secondary-button'}><Icon size={16} />{label}</button>)}</div>
+          <div className="rounded-lg bg-[#f0eff9] p-4"><p className="text-xs font-semibold text-slate-600">Template preview</p>
+            <p className="mt-2 whitespace-pre-wrap break-words text-sm">{message || 'Add your message in the next step.'}</p></div>
+        </section></div>}
         {step === 1 && <section className="form-panel space-y-4">
           <h3 className="section-title">Message & channel</h3>
           <div><p className="field-label">Delivery channel</p><div className="mt-2 flex flex-wrap gap-2">
@@ -217,7 +226,7 @@ export function CreateCampaignModal({ open, onClose }: { open: boolean; onClose:
           <p className="text-xs">Delivery progress is available on the dashboard after acceptance.</p>
         </div>}
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#e1e2ef] bg-white px-5 py-4 sm:px-7">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#e1e2ef] bg-white px-5 py-4 sm:px-8 lg:px-10">
         <button type="button" className="secondary-button" disabled={mutation.isPending} onClick={() => {
           if (step === 0) close(); else { setStep(step - 1); setError(''); }
         }}>{step > 0 && <ArrowLeft size={15} />}{step === 0 ? 'Cancel' : 'Back'}</button>

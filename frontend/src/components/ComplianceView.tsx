@@ -28,8 +28,6 @@ export function ComplianceView() {
   const suppression = useQuery({ queryKey: ['suppression-list'], queryFn: fetchSuppressionList });
   const rule = rules.find((item) => item.id === selected)!;
   return <>
-    <div><h1 className="page-title">Compliance & Rules</h1>
-      <p className="page-description">Review the policies applied during campaign processing.</p></div>
     <section aria-label="Policy overview" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       {rules.slice(0, 4).map(({ id, name, icon: Icon, action, description }) =>
         <button type="button" key={id} aria-pressed={selected === id} onClick={() => setSelected(id)}
