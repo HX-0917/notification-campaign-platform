@@ -4,7 +4,9 @@ import { Building2 } from 'lucide-react';
 const marks: Record<string, { src: string; name: string }> = {
   'tenant-maybank-01': { src: '/tenant-logos/maybank.svg', name: 'Maybank' },
   'tenant-airasia-02': { src: '/tenant-logos/airasia.svg', name: 'AirAsia' },
-  'tenant-grab-03': { src: '/tenant-logos/grab.svg', name: 'Grab' }
+  'tenant-grab-03': { src: '/tenant-logos/grab.svg', name: 'Grab' },
+  'tenant-shopee-04': { src: '/tenant-logos/shopee.svg', name: 'Shopee MY' },
+  'tenant-quota-exceeded': { src: '/tenant-logos/tng.svg', name: 'Touch n Go eWallet' }
 };
 
 export function TenantMark({ tenantId }: { tenantId: string }) {

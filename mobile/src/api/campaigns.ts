@@ -54,36 +54,12 @@ export interface MobileCampaignDetail {
 
 export interface SampleRecipient {
   recipientId: string;
-  name: string;
   email: string;
   phone: string;
 }
 
-const KNOWN_RECIPIENT_NAMES: Record<string, string> = {
-  'cust-demo-01': 'Aisyah Rahman',
-  'cust-demo-02': 'Daniel Tan',
-  'cust-optout-02': 'Opt-Out Demo Recipient'
-};
-
-export function deriveRecipientDisplayName(recipientId: string, _maskedDestination?: string): string {
-  const normalized = recipientId.trim().toLowerCase();
-  if (KNOWN_RECIPIENT_NAMES[normalized]) {
-    return KNOWN_RECIPIENT_NAMES[normalized];
-  }
-  const cleaned = recipientId.trim();
-  if (!cleaned) return 'Customer';
-  if (/^[a-z]+-[a-z0-9-]+$/i.test(cleaned)) {
-    return `Customer ${cleaned}`;
-  }
-  return cleaned
-    .split(/[._\s-]+/)
-    .filter(Boolean)
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase())
-    .join(' ');
-}
-
 export function formatTenantHeader(tenantId: string, tenantName?: string): string {
-  const source = (tenantName?.trim() || tenantId.trim()).replace(/^\[demo\]\s*/i, '');
+  const source = tenantName?.trim() || tenantId.trim();
   if (!source) return 'APPFUXION';
   if (source === tenantId.trim()) {
     return source
@@ -96,13 +72,11 @@ export function formatTenantHeader(tenantId: string, tenantName?: string): strin
 }
 
 export function renderPushTemplate(template: string, recipient: SampleRecipient): string {
-  const name = recipient.name.trim() || deriveRecipientDisplayName(recipient.recipientId);
-  const recipientId = recipient.recipientId.trim() || 'cust-demo-01';
-  const email = recipient.email.trim() || 'aisyah.demo@example.com';
-  const phone = recipient.phone.trim() || '+60123450101';
+  const recipientId = recipient.recipientId.trim() || 'mb-acc-1041';
+  const email = recipient.email.trim() || 'nadia.azman@maybank-client.my';
+  const phone = recipient.phone.trim() || '+60123451041';
 
   return template
-    .replace(/\{\{?\s*name\s*\}\}?/gi, name)
     .replace(/\{\{?\s*(?:recipientId|receivedId|recipient_id)\s*\}\}?/gi, recipientId)
     .replace(/\{\{?\s*email\s*\}\}?/gi, email)
     .replace(/\{\{?\s*phone\s*\}\}?/gi, phone);

@@ -20,6 +20,7 @@ import {
   loadCampaignsFromOfflineCache,
   saveCampaignsToOfflineCache
 } from '../storage/campaignCache';
+import { TenantLogo } from '../components/TenantLogo';
 import { useMobileStore } from '../store/useMobileStore';
 import { CampaignDetailModal } from './CampaignDetailModal';
 
@@ -127,7 +128,7 @@ export function CampaignHealthScreen() {
               {([
                 ['Sent', totals.sent, '#059669'],
                 ['Failed', totals.failed, '#e11d48'],
-                ['Pending', totals.pending, '#4f46e5']
+                ['Pending', totals.pending, '#6c4cf6']
               ] as const).map(([label, value, color]) => (
                 <View key={label} style={styles.statBox}>
                   <Text style={styles.statLabel}>{label}</Text>
@@ -165,12 +166,13 @@ export function CampaignHealthScreen() {
               onPress={() => setSelectedCampaign(item)}
             >
               <View style={styles.cardHeader}>
-                <View style={{ flex: 1, paddingRight: 8 }}>
+                <TenantLogo tenantId={item.tenantId} label={tenantName} size="sm" />
+                <View style={{ flex: 1, paddingHorizontal: 10 }}>
                   <Text style={styles.campaignName} numberOfLines={1}>
                     {item.name}
                   </Text>
                   <Text style={styles.tenantMeta} numberOfLines={1}>
-                    {tenantName ? `${tenantName} (${item.tenantId})` : item.tenantId} • {item.channel} • {item.status}
+                    {tenantName ? `${tenantName}` : item.tenantId} • {item.channel} • {item.status}
                   </Text>
                 </View>
 
@@ -206,7 +208,7 @@ export function CampaignHealthScreen() {
                 </View>
                 <View style={styles.statBox}>
                   <Text style={styles.statLabel}>Pending</Text>
-                  <Text style={[styles.statValue, { color: '#4f46e5' }]}>
+                  <Text style={[styles.statValue, { color: '#6c4cf6' }]}>
                     {item.pendingCount}
                   </Text>
                 </View>
@@ -233,7 +235,7 @@ export function CampaignHealthScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f8fafc' },
+  container: { flex: 1, backgroundColor: '#f7f7fc' },
   offlineBanner: {
     backgroundColor: '#fef3c7',
     paddingVertical: 8,
@@ -244,15 +246,15 @@ const styles = StyleSheet.create({
   offlineText: { color: '#92400e', fontSize: 12, fontWeight: '600', textAlign: 'center' },
   listContent: { padding: 16, gap: 12 },
   listHeader: { gap: 8, marginBottom: 4 },
-  sectionTitle: { fontSize: 22, fontWeight: '700', color: '#0f172a' },
-  listTitle: { fontSize: 17, fontWeight: '700', color: '#0f172a', marginTop: 8 },
-  subtitle: { fontSize: 13, color: '#64748b', lineHeight: 19 },
+  sectionTitle: { fontSize: 22, fontWeight: '700', color: '#18213d' },
+  listTitle: { fontSize: 17, fontWeight: '700', color: '#18213d', marginTop: 8 },
+  subtitle: { fontSize: 13, color: '#667085', lineHeight: 19 },
   card: {
     backgroundColor: '#ffffff',
     borderRadius: 16,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#e2e8f0'
+    borderColor: '#e1e2ef'
   },
   cardHeader: {
     flexDirection: 'row',
@@ -260,8 +262,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: 12
   },
-  campaignName: { fontSize: 15, fontWeight: '700', color: '#0f172a' },
-  tenantMeta: { fontSize: 12, color: '#64748b', marginTop: 2 },
+  campaignName: { fontSize: 15, fontWeight: '700', color: '#18213d' },
+  tenantMeta: { fontSize: 12, color: '#667085', marginTop: 2 },
   healthBadge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
   healthyBadge: { backgroundColor: '#dcfce7' },
   failureBadge: { backgroundColor: '#ffe4e6' },
@@ -271,12 +273,12 @@ const styles = StyleSheet.create({
   statsRow: { flexDirection: 'row', gap: 8 },
   statBox: {
     flex: 1,
-    backgroundColor: '#f8fafc',
+    backgroundColor: '#f7f7fc',
     borderRadius: 10,
     paddingVertical: 8,
     alignItems: 'center'
   },
-  statLabel: { fontSize: 11, color: '#64748b', fontWeight: '500' },
+  statLabel: { fontSize: 11, color: '#667085', fontWeight: '500' },
   statValue: { fontSize: 16, fontWeight: '700', marginTop: 2 },
   cardFooter: {
     flexDirection: 'row',
@@ -285,12 +287,12 @@ const styles = StyleSheet.create({
     marginTop: 12,
     paddingTop: 10,
     borderTopWidth: 1,
-    borderTopColor: '#f1f5f9',
+    borderTopColor: '#ececf6',
     gap: 8
   },
-  createdMeta: { flex: 1, fontSize: 11, color: '#64748b' },
-  detailsLink: { fontSize: 12, fontWeight: '700', color: '#4f46e5' },
+  createdMeta: { flex: 1, fontSize: 11, color: '#667085' },
+  detailsLink: { fontSize: 12, fontWeight: '700', color: '#6c4cf6' },
   emptyBox: { padding: 36, alignItems: 'center' },
-  emptyTitle: { fontSize: 15, fontWeight: '600', color: '#0f172a' },
-  emptySubtitle: { fontSize: 12, color: '#64748b', textAlign: 'center', marginTop: 6 }
+  emptyTitle: { fontSize: 15, fontWeight: '600', color: '#18213d' },
+  emptySubtitle: { fontSize: 12, color: '#667085', textAlign: 'center', marginTop: 6 }
 });

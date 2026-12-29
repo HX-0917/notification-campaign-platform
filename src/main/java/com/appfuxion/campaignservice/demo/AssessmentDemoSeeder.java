@@ -54,13 +54,13 @@ public class AssessmentDemoSeeder implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) throws Exception {
-        ensureTenant(BANK, "[Demo] Banking Operations", "ENTERPRISE", 100, 10000);
-        ensureTenant(AIR, "[Demo] Airline Operations", "GROWTH", 50, 5000);
-        ensureTenant(SHOP, "[Demo] Commerce Operations", "GROWTH", 50, 5000);
-        ensureTenant(QUOTA, "[Demo] Quota Exhausted", "STARTER", 1, 2);
-        ensureTenant(FAILURE, "[Demo] Provider Failure", "STARTER", 10, 100);
-        ensureSuppression(BANK, "demo-bank-optout", Channel.EMAIL);
-        ensureSuppression(AIR, "demo-air-optout", Channel.SMS);
+        ensureTenant(BANK, "CIMB Banking Ops", "ENTERPRISE", 100, 10000);
+        ensureTenant(AIR, "Malaysia Airlines Ops", "GROWTH", 50, 5000);
+        ensureTenant(SHOP, "Lazada MY Commerce", "GROWTH", 50, 5000);
+        ensureTenant(QUOTA, "Boost eWallet Starter", "STARTER", 1, 2);
+        ensureTenant(FAILURE, "Gateway Failover Sandbox", "STARTER", 10, 100);
+        ensureSuppression(BANK, "cimb-optout-01", Channel.EMAIL);
+        ensureSuppression(AIR, "mh-optout-01", Channel.SMS);
 
         // Use a valid fixed offset that is currently within quiet hours.
         int utcHour = ZonedDateTime.now(ZoneOffset.UTC).getHour();
@@ -68,28 +68,28 @@ public class AssessmentDemoSeeder implements ApplicationRunner {
         if (offset < -12) offset += 24;
         String quietZone = ZoneOffset.ofHours(offset).getId();
 
-        createOnce(BANK, "Bank welcome", Channel.EMAIL,
+        createOnce(BANK, "CIMB Digital Banking Welcome", Channel.EMAIL,
                 "Welcome {{recipientId}} to digital banking.", true, null,
-                csv("demo-bank", 8, "demo-bank-optout", "Asia/Kuala_Lumpur"));
-        createOnce(AIR, "Flight promotion quiet hours", Channel.SMS,
+                csv("cimb-cust", 8, "cimb-optout-01", "Asia/Kuala_Lumpur"));
+        createOnce(AIR, "MH Flight Deals Quiet Hours", Channel.SMS,
                 "Flight offers are ready for {{recipientId}}.", false, null,
-                csv("demo-air", 5, "demo-air-optout", quietZone));
-        createOnce(AIR, "Transactional flight update", Channel.SMS,
+                csv("mh-pax", 5, "mh-optout-01", quietZone));
+        createOnce(AIR, "MH Transactional Flight Update", Channel.SMS,
                 "Your flight update is ready, {{recipientId}}.", true, null,
-                csv("demo-flight", 4, "", "Asia/Kuala_Lumpur"));
-        createOnce(SHOP, "Scheduled order reminder", Channel.PUSH,
+                csv("mh-flight", 4, "", "Asia/Kuala_Lumpur"));
+        createOnce(SHOP, "Lazada Scheduled Order Reminder", Channel.PUSH,
                 "Order reminder for {{recipientId}}.", true, Instant.now().plus(2, ChronoUnit.DAYS),
-                csv("demo-order", 5, "", "Asia/Kuala_Lumpur"));
-        createOnce(SHOP, "Commerce push delivery", Channel.PUSH,
+                csv("laz-ord", 5, "", "Asia/Kuala_Lumpur"));
+        createOnce(SHOP, "Lazada Push Offer Blast", Channel.PUSH,
                 "Your offers are ready, {{recipientId}}.", true, null,
-                csv("demo-shop", 12, "", "Asia/Kuala_Lumpur"));
-        createOnce(QUOTA, "Final quota allocation", Channel.EMAIL,
-                "Your demo allocation is complete, {{recipientId}}.", true, null,
-                csv("demo-quota", 2, "", "Asia/Kuala_Lumpur"));
-        createOnce(FAILURE, "Provider timeout and retry exhaustion", Channel.EMAIL,
-                "Demo provider failure for {{recipientId}}.", true, null,
-                csv("demo-failure", 2, "", "Asia/Kuala_Lumpur"));
-        log.info("Assessment demo seed complete. Campaign outcomes are produced by the normal workers.");
+                csv("laz-shop", 12, "", "Asia/Kuala_Lumpur"));
+        createOnce(QUOTA, "Boost Monthly Allocation Notice", Channel.EMAIL,
+                "Your monthly allocation is complete, {{recipientId}}.", true, null,
+                csv("boost-acc", 2, "", "Asia/Kuala_Lumpur"));
+        createOnce(FAILURE, "Gateway Timeout Retry Notice", Channel.EMAIL,
+                "Urgent account alert for {{recipientId}}.", true, null,
+                csv("failover-usr", 2, "", "Asia/Kuala_Lumpur"));
+        log.info("Assessment seed complete. Campaign outcomes are produced by the normal workers.");
     }
 
     private void ensureTenant(String id, String name, String tier, int campaignLimit, int messageLimit) {
@@ -97,7 +97,7 @@ public class AssessmentDemoSeeder implements ApplicationRunner {
         if (existing == null) {
             tenants.save(new Tenant(id, name, tier, campaignLimit, messageLimit));
         } else if (!name.equals(existing.getName())) {
-            throw new IllegalStateException("Demo tenant ID already belongs to another tenant: " + id);
+            throw new IllegalStateException("Tenant ID already belongs to another tenant: " + id);
         }
     }
 
@@ -107,16 +107,15 @@ public class AssessmentDemoSeeder implements ApplicationRunner {
                 Integer.class, tenant, recipient, channel.name());
         if (count != null && count == 0) {
             jdbc.update("INSERT INTO suppression_list (id, tenant_id, external_recipient_id, channel, reason) VALUES (?, ?, ?, ?, ?)",
-                    tenant + "-optout", tenant, recipient, channel.name(), "Demo recipient opted out");
+                    tenant + "-optout", tenant, recipient, channel.name(), "Recipient opted out");
         }
     }
 
     private void createOnce(String tenant, String scenario, Channel channel, String message,
                             boolean transactional, Instant scheduledAt, String csv) throws IOException {
-        String name = "[Demo] " + scenario;
-        if (campaigns.existsByTenantIdAndName(tenant, name)) return;
+        if (campaigns.existsByTenantIdAndName(tenant, scenario)) return;
         service.createCampaign(new CampaignService.CreateCampaignCommand(
-                tenant, name, channel, message, scheduledAt, transactional), new CsvFile(csv));
+                tenant, scenario, channel, message, scheduledAt, transactional), new CsvFile(csv));
     }
 
     private static String csv(String prefix, int rows, String optedOutId, String timezone) {

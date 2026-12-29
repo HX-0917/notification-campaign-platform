@@ -72,14 +72,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 14,
     borderBottomWidth: 1,
-    borderBottomColor: '#e2e8f0'
+    borderBottomColor: '#e1e2ef',
+    backgroundColor: '#ffffff'
   },
-  headerTitle: { fontSize: 17, fontWeight: '700', color: '#0f172a' },
-  lockLink: { fontSize: 13, fontWeight: '600', color: '#4f46e5' },
+  headerTitle: { fontSize: 17, fontWeight: '700', color: '#18213d' },
+  lockLink: { fontSize: 13, fontWeight: '600', color: '#6c4cf6' },
   tabBar: {
     flexDirection: 'row',
     borderTopWidth: 1,
-    borderTopColor: '#e2e8f0',
+    borderTopColor: '#e1e2ef',
     backgroundColor: '#ffffff',
     padding: 8,
     gap: 8
@@ -90,7 +91,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     alignItems: 'center'
   },
-  tabItemActive: { backgroundColor: '#eef2ff' },
-  tabText: { fontSize: 13, fontWeight: '600', color: '#64748b' },
-  tabTextActive: { color: '#4f46e5' }
+  tabItemActive: { backgroundColor: '#f0eff9' },
+  tabText: { fontSize: 13, fontWeight: '600', color: '#667085' },
+  tabTextActive: { color: '#6c4cf6' }
 });

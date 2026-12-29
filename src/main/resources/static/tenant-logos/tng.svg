@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 228 72" width="228" height="72">
+  <g transform="translate(8,8)">
+    <rect x="0" y="0" width="56" height="56" rx="14" fill="#005ABE"/>
+    <path d="M10 42 C18 35 38 35 46 42 L46 46 C46 50.4 42.4 54 38 54 H18 C13.6 54 10 50.4 10 46 Z" fill="#FFD100" opacity="0.95"/>
+    <text x="28" y="31" text-anchor="middle" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="20" font-weight="800" fill="#FFFFFF" letter-spacing="-0.4">TNG</text>
+  </g>
+  <text x="76" y="34" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="20" font-weight="800" fill="#005ABE" letter-spacing="-0.4">Touch 'n Go</text>
+  <text x="76" y="55" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#003E85" letter-spacing="-0.2">eWallet</text>
+</svg>

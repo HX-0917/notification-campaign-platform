@@ -12,7 +12,6 @@ import {
   View
 } from 'react-native';
 import {
-  deriveRecipientDisplayName,
   fetchActiveCampaigns,
   fetchCampaignDetail,
   fetchTenants,
@@ -20,6 +19,7 @@ import {
   renderPushTemplate,
   type MobileCampaignSummary
 } from '../api/campaigns';
+import { TenantLogo } from '../components/TenantLogo';
 import { useMobileStore } from '../store/useMobileStore';
 
 const DEVICE_WIDTHS = [
@@ -28,21 +28,12 @@ const DEVICE_WIDTHS = [
   { label: 'Wide (430dp)', width: 430 }
 ] as const;
 
+const DEFAULT_TENANT_ID = 'tenant-maybank-01';
+const DEFAULT_TENANT_LABEL = 'MAYBANK DIGITAL OPS';
 const DEFAULT_TITLE = 'Security Alert: New Login Detected';
 const DEFAULT_BODY =
-  'Hi {{name}} ({{recipientId}}), we noticed a sign-in from Kuala Lumpur on iOS. Tap to review activity or freeze card.';
-const TEMPLATE_VARIABLES = ['{{name}}', '{{recipientId}}', '{{email}}', '{{phone}}'] as const;
-
-function getMonogram(label: string): string {
-  const words = label
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean);
-  if (words.length >= 2) {
-    return `${words[0][0]}${words[1][0]}`.toUpperCase();
-  }
-  return (label.trim().slice(0, 2) || 'AF').toUpperCase();
-}
+  'Hi {{recipientId}}, we noticed a sign-in from Kuala Lumpur on iOS. Tap to review activity or freeze card.';
+const TEMPLATE_VARIABLES = ['{{recipientId}}', '{{email}}', '{{phone}}'] as const;
 
 export function PushPreviewScreen() {
   const { width: screenWidth } = useWindowDimensions();
@@ -50,13 +41,13 @@ export function PushPreviewScreen() {
   const clearPreviewDraft = useMobileStore((s) => s.clearPreviewDraft);
 
   const [selectedCampaignId, setSelectedCampaignId] = useState<string | null>(null);
-  const [tenantLabel, setTenantLabel] = useState('APPFUXION BANK');
+  const [selectedTenantId, setSelectedTenantId] = useState(DEFAULT_TENANT_ID);
+  const [tenantLabel, setTenantLabel] = useState(DEFAULT_TENANT_LABEL);
   const [title, setTitle] = useState(DEFAULT_TITLE);
   const [body, setBody] = useState(DEFAULT_BODY);
-  const [recipientName, setRecipientName] = useState('Aisyah Rahman');
-  const [recipientId, setRecipientId] = useState('cust-demo-01');
-  const [recipientEmail, setRecipientEmail] = useState('aisyah.demo@example.com');
-  const [recipientPhone, setRecipientPhone] = useState('+60123450101');
+  const [recipientId, setRecipientId] = useState('mb-acc-1041');
+  const [recipientEmail, setRecipientEmail] = useState('nadia.azman@maybank-client.my');
+  const [recipientPhone, setRecipientPhone] = useState('+60123451041');
   const [richMediaEnabled, setRichMediaEnabled] = useState(true);
   const [collapsed, setCollapsed] = useState(false);
   const [deviceIndex, setDeviceIndex] = useState(1);
@@ -98,11 +89,11 @@ export function PushPreviewScreen() {
   useEffect(() => {
     if (!previewDraft) return;
     setSelectedCampaignId(previewDraft.campaignId ?? null);
-    setTenantLabel(previewDraft.tenantLabel || 'APPFUXION');
+    setSelectedTenantId(previewDraft.tenantId || DEFAULT_TENANT_ID);
+    setTenantLabel(previewDraft.tenantLabel || DEFAULT_TENANT_LABEL);
     setTitle(previewDraft.title);
     setBody(previewDraft.body);
     setRecipientId(previewDraft.recipientId);
-    setRecipientName(previewDraft.recipientName);
     setRecipientEmail(previewDraft.email);
     setRecipientPhone(previewDraft.phone);
     clearPreviewDraft();
@@ -110,17 +101,18 @@ export function PushPreviewScreen() {
 
   const handleSelectCustom = () => {
     setSelectedCampaignId(null);
-    setTenantLabel('APPFUXION BANK');
+    setSelectedTenantId(DEFAULT_TENANT_ID);
+    setTenantLabel(DEFAULT_TENANT_LABEL);
     setTitle(DEFAULT_TITLE);
     setBody(DEFAULT_BODY);
-    setRecipientName('Aisyah Rahman');
-    setRecipientId('cust-demo-01');
-    setRecipientEmail('aisyah.demo@example.com');
-    setRecipientPhone('+60123450101');
+    setRecipientId('mb-acc-1041');
+    setRecipientEmail('nadia.azman@maybank-client.my');
+    setRecipientPhone('+60123451041');
   };
 
   const handleSelectCampaign = (campaign: MobileCampaignSummary) => {
     setSelectedCampaignId(campaign.id);
+    setSelectedTenantId(campaign.tenantId);
     setTenantLabel(formatTenantHeader(campaign.tenantId, tenantNameById.get(campaign.tenantId)));
     setTitle(campaign.name);
     setBody(campaign.messageTemplate);
@@ -128,7 +120,6 @@ export function PushPreviewScreen() {
 
   const renderedBody = renderPushTemplate(body, {
     recipientId,
-    name: recipientName,
     email: recipientEmail,
     phone: recipientPhone
   });
@@ -150,11 +141,13 @@ export function PushPreviewScreen() {
   }, [selectedDetail]);
 
   const previewWidth = Math.min(DEVICE_WIDTHS[deviceIndex].width, Math.max(0, screenWidth - 32));
-  const monogram = getMonogram(tenantLabel);
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <Text style={styles.sectionTitle}>Load from Campaign</Text>
+      <Text style={styles.helperCaption}>
+        Read-only preview tool for testing how message templates appear on phones (create campaigns on the Web Dashboard).
+      </Text>
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -187,7 +180,7 @@ export function PushPreviewScreen() {
       <Text style={styles.sectionTitle}>Sample Recipient (AppFuxion CSV)</Text>
       <View style={styles.formCard}>
         <Text style={styles.helperCaption}>
-          AppFuxion CSV schema: recipientId,email,phone (add a display name below for personalized previews).
+          Matches AppFuxion CSV schema: recipientId,email,phone
         </Text>
 
         {uniqueRecipients.length > 0 && (
@@ -205,7 +198,6 @@ export function PushPreviewScreen() {
                     key={item.recipientId}
                     onPress={() => {
                       setRecipientId(item.recipientId);
-                      setRecipientName(deriveRecipientDisplayName(item.recipientId, item.maskedDestination));
                       if (item.maskedDestination.includes('@')) {
                         setRecipientEmail(item.maskedDestination);
                       } else if (item.maskedDestination.startsWith('+')) {
@@ -224,24 +216,37 @@ export function PushPreviewScreen() {
           </View>
         )}
 
+        <View style={styles.fieldGroup}>
+          <Text style={styles.label}>Recipient ID</Text>
+          <TextInput
+            value={recipientId}
+            onChangeText={setRecipientId}
+            style={styles.input}
+            placeholder="e.g. mb-acc-1041"
+            autoCapitalize="none"
+          />
+        </View>
+
         <View style={styles.twoColRow}>
           <View style={styles.colField}>
-            <Text style={styles.label}>Recipient Name</Text>
+            <Text style={styles.label}>Email</Text>
             <TextInput
-              value={recipientName}
-              onChangeText={setRecipientName}
+              value={recipientEmail}
+              onChangeText={setRecipientEmail}
               style={styles.input}
-              placeholder="e.g. Aisyah Rahman"
+              placeholder="name@example.com"
+              autoCapitalize="none"
+              keyboardType="email-address"
             />
           </View>
           <View style={styles.colField}>
-            <Text style={styles.label}>Recipient ID</Text>
+            <Text style={styles.label}>Phone</Text>
             <TextInput
-              value={recipientId}
-              onChangeText={setRecipientId}
+              value={recipientPhone}
+              onChangeText={setRecipientPhone}
               style={styles.input}
-              placeholder="e.g. cust-demo-01"
-              autoCapitalize="none"
+              placeholder="+60123451041"
+              keyboardType="phone-pad"
             />
           </View>
         </View>
@@ -282,12 +287,22 @@ export function PushPreviewScreen() {
 
         <View style={styles.switchRow}>
           <Text style={styles.label}>Include Rich Media Banner</Text>
-          <Switch value={richMediaEnabled} onValueChange={setRichMediaEnabled} />
+          <Switch
+            value={richMediaEnabled}
+            onValueChange={setRichMediaEnabled}
+            trackColor={{ false: '#cbd5e1', true: '#a89cf3' }}
+            thumbColor={richMediaEnabled ? '#6c4cf6' : '#f8fafc'}
+          />
         </View>
 
         <View style={styles.switchRow}>
           <Text style={styles.label}>Collapsed Notification State</Text>
-          <Switch value={collapsed} onValueChange={setCollapsed} />
+          <Switch
+            value={collapsed}
+            onValueChange={setCollapsed}
+            trackColor={{ false: '#cbd5e1', true: '#a89cf3' }}
+            thumbColor={collapsed ? '#6c4cf6' : '#f8fafc'}
+          />
         </View>
       </View>
 
@@ -312,9 +327,7 @@ export function PushPreviewScreen() {
 
           <View style={styles.notificationCard}>
             <View style={styles.notifHeader}>
-              <View style={styles.appIcon}>
-                <Text style={styles.appIconText}>{monogram}</Text>
-              </View>
+              <TenantLogo tenantId={selectedTenantId} label={tenantLabel} size="icon" />
               <Text style={styles.appName} numberOfLines={1}>
                 {tenantLabel}
               </Text>
@@ -345,42 +358,43 @@ export function PushPreviewScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f8fafc' },
+  container: { flex: 1, backgroundColor: '#f7f7fc' },
   content: { padding: 16, gap: 12, paddingBottom: 28 },
-  sectionTitle: { fontSize: 15, fontWeight: '700', color: '#0f172a', marginTop: 4 },
+  sectionTitle: { fontSize: 15, fontWeight: '700', color: '#18213d', marginTop: 4 },
   formCard: {
     backgroundColor: '#ffffff',
     borderRadius: 16,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#e2e8f0',
+    borderColor: '#e1e2ef',
     gap: 10
   },
-  helperCaption: { fontSize: 11, color: '#64748b', lineHeight: 16 },
+  helperCaption: { fontSize: 11, color: '#667085', lineHeight: 16 },
   chipBlock: { gap: 6 },
+  fieldGroup: { gap: 4 },
   twoColRow: { flexDirection: 'row', gap: 10 },
   colField: { flex: 1, gap: 4 },
-  label: { fontSize: 12, fontWeight: '600', color: '#475569' },
+  label: { fontSize: 12, fontWeight: '600', color: '#344054' },
   input: {
     borderWidth: 1,
-    borderColor: '#cbd5e1',
+    borderColor: '#d9daeb',
     borderRadius: 10,
     padding: 10,
     fontSize: 13,
-    color: '#0f172a',
-    backgroundColor: '#f8fafc'
+    color: '#18213d',
+    backgroundColor: '#f7f7fc'
   },
   varRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 },
-  varHint: { fontSize: 11, fontWeight: '600', color: '#64748b' },
+  varHint: { fontSize: 11, fontWeight: '600', color: '#667085' },
   varChip: {
     borderRadius: 8,
     paddingHorizontal: 8,
     paddingVertical: 4,
-    backgroundColor: '#eef2ff',
+    backgroundColor: '#f0eff9',
     borderWidth: 1,
-    borderColor: '#c7d2fe'
+    borderColor: '#d9daeb'
   },
-  varChipText: { fontSize: 11, fontWeight: '600', color: '#4338ca', fontFamily: 'monospace' },
+  varChipText: { fontSize: 11, fontWeight: '600', color: '#5738d8', fontFamily: 'monospace' },
   switchRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -393,20 +407,20 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     paddingHorizontal: 12,
     paddingVertical: 6,
-    backgroundColor: '#e2e8f0',
+    backgroundColor: '#e8e6f5',
     maxWidth: 220
   },
-  chipActive: { backgroundColor: '#4f46e5' },
-  chipText: { fontSize: 12, fontWeight: '600', color: '#334155' },
+  chipActive: { backgroundColor: '#6c4cf6' },
+  chipText: { fontSize: 12, fontWeight: '600', color: '#43358f' },
   chipTextActive: { color: '#ffffff' },
   stage: { alignItems: 'center', paddingVertical: 12 },
   deviceFrame: {
-    backgroundColor: '#0f172a',
+    backgroundColor: '#111a3a',
     borderRadius: 28,
     padding: 16,
     minHeight: 260,
     borderWidth: 3,
-    borderColor: '#334155'
+    borderColor: '#253159'
   },
   lockTime: {
     color: '#f8fafc',
@@ -416,23 +430,14 @@ const styles = StyleSheet.create({
     marginBottom: 16
   },
   notificationCard: {
-    backgroundColor: 'rgba(255,255,255,0.95)',
+    backgroundColor: 'rgba(255,255,255,0.97)',
     borderRadius: 16,
     padding: 12
   },
-  notifHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: 6, gap: 6 },
-  appIcon: {
-    width: 18,
-    height: 18,
-    borderRadius: 5,
-    backgroundColor: '#4f46e5',
-    alignItems: 'center',
-    justifyContent: 'center'
-  },
-  appIconText: { color: '#fff', fontSize: 9, fontWeight: '800' },
-  appName: { fontSize: 10, fontWeight: '700', color: '#475569', flex: 1 },
-  timestamp: { fontSize: 10, color: '#64748b' },
-  notifTitle: { fontSize: 13, fontWeight: '700', color: '#0f172a', marginBottom: 2 },
-  notifBody: { fontSize: 12, color: '#334155', lineHeight: 17 },
+  notifHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: 6, gap: 8 },
+  appName: { fontSize: 10, fontWeight: '700', color: '#344054', flex: 1 },
+  timestamp: { fontSize: 10, color: '#667085' },
+  notifTitle: { fontSize: 13, fontWeight: '700', color: '#18213d', marginBottom: 2 },
+  notifBody: { fontSize: 12, color: '#344054', lineHeight: 17 },
   richImage: { width: '100%', height: 105, borderRadius: 10, marginTop: 10 }
 });

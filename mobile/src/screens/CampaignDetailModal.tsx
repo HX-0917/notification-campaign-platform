@@ -12,7 +12,6 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   computeHealthStatus,
-  deriveRecipientDisplayName,
   fetchCampaignDetail,
   formatTenantHeader,
   renderPushTemplate,
@@ -20,6 +19,7 @@ import {
   type MobileCampaignSummary,
   type MobileJobItem
 } from '../api/campaigns';
+import { TenantLogo } from '../components/TenantLogo';
 import { useMobileStore } from '../store/useMobileStore';
 
 interface CampaignDetailModalProps {
@@ -102,16 +102,15 @@ export function CampaignDetailModal({
   const tenantLabel = formatTenantHeader(current.tenantId, tenantName);
 
   const firstJob = detail?.recentJobs?.[0];
-  const sampleRecipientId = firstJob?.externalRecipientId || 'cust-demo-01';
+  const sampleRecipientId = firstJob?.externalRecipientId || 'mb-acc-1041';
   const sampleRecipient = {
     recipientId: sampleRecipientId,
-    name: deriveRecipientDisplayName(sampleRecipientId, firstJob?.maskedDestination),
     email: firstJob?.maskedDestination && firstJob.maskedDestination.includes('@')
       ? firstJob.maskedDestination
-      : 'aisyah.demo@example.com',
+      : 'nadia.azman@maybank-client.my',
     phone: firstJob?.maskedDestination && firstJob.maskedDestination.startsWith('+')
       ? firstJob.maskedDestination
-      : '+60123450101'
+      : '+60123451041'
   };
 
   const handleOpenPreview = (job?: MobileJobItem) => {
@@ -120,11 +119,11 @@ export function CampaignDetailModal({
     const isPhone = job?.maskedDestination?.startsWith('+');
     openPushPreview({
       campaignId: current.id,
+      tenantId: current.tenantId,
       tenantLabel,
       title: current.name,
       body: current.messageTemplate,
       recipientId,
-      recipientName: deriveRecipientDisplayName(recipientId, job?.maskedDestination),
       email: isEmail ? job!.maskedDestination : sampleRecipient.email,
       phone: isPhone ? job!.maskedDestination : sampleRecipient.phone
     });
@@ -175,12 +174,17 @@ export function CampaignDetailModal({
 
           {/* Identity Card */}
           <View style={styles.card}>
-            <Text style={styles.campaignName}>{current.name}</Text>
+            <View style={styles.identityHeader}>
+              <TenantLogo tenantId={current.tenantId} label={tenantName} size="md" />
+              <View style={{ flex: 1 }}>
+                <Text style={styles.campaignName}>{current.name}</Text>
+                <Text style={styles.tenantMeta}>
+                  {tenantName ? `${tenantName} (${current.tenantId})` : current.tenantId}
+                </Text>
+              </View>
+            </View>
             <Text style={styles.campaignId} selectable>
               ID: {current.id}
-            </Text>
-            <Text style={styles.tenantMeta}>
-              {tenantName ? `${tenantName} (${current.tenantId})` : current.tenantId}
             </Text>
 
             <View style={styles.pillRow}>
@@ -299,7 +303,7 @@ export function CampaignDetailModal({
             <Text style={styles.sectionTitle}>Message Template & Live Preview</Text>
             <View style={styles.previewBox}>
               <Text style={styles.previewCaption}>
-                Rendered for {sampleRecipient.name} ({sampleRecipient.recipientId})
+                Rendered for recipientId: {sampleRecipient.recipientId}
               </Text>
               <Text style={styles.previewBody}>{renderedMessage}</Text>
             </View>
@@ -389,7 +393,7 @@ export function CampaignDetailModal({
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#f8fafc' },
+  safe: { flex: 1, backgroundColor: '#f7f7fc' },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -398,12 +402,12 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     backgroundColor: '#ffffff',
     borderBottomWidth: 1,
-    borderBottomColor: '#e2e8f0',
+    borderBottomColor: '#e1e2ef',
     gap: 8
   },
   backBtn: { paddingVertical: 4, paddingRight: 8 },
-  backText: { fontSize: 16, fontWeight: '600', color: '#4f46e5' },
-  headerTitle: { flex: 1, textAlign: 'center', fontSize: 15, fontWeight: '700', color: '#0f172a' },
+  backText: { fontSize: 16, fontWeight: '600', color: '#6c4cf6' },
+  headerTitle: { flex: 1, textAlign: 'center', fontSize: 15, fontWeight: '700', color: '#18213d' },
   healthPill: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
   healthyBg: { backgroundColor: '#dcfce7' },
   failureBg: { backgroundColor: '#ffe4e6' },
@@ -439,36 +443,37 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#e2e8f0',
+    borderColor: '#e1e2ef',
     gap: 10
   },
-  campaignName: { fontSize: 18, fontWeight: '700', color: '#0f172a' },
-  campaignId: { fontSize: 11, color: '#64748b', fontFamily: 'monospace' },
-  tenantMeta: { fontSize: 13, fontWeight: '500', color: '#334155' },
+  identityHeader: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  campaignName: { fontSize: 17, fontWeight: '700', color: '#18213d' },
+  campaignId: { fontSize: 11, color: '#667085', fontFamily: 'monospace' },
+  tenantMeta: { fontSize: 12, fontWeight: '500', color: '#667085', marginTop: 2 },
   pillRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 2 },
   metaPill: { paddingHorizontal: 9, paddingVertical: 3, borderRadius: 999 },
   metaPillText: { fontSize: 11, fontWeight: '700' },
   channelPill: { backgroundColor: '#e0f2fe' },
   channelPillText: { fontSize: 11, fontWeight: '700', color: '#0369a1' },
-  statusPill: { backgroundColor: '#eef2ff' },
-  statusPillText: { fontSize: 11, fontWeight: '700', color: '#4338ca' },
-  createdAt: { fontSize: 12, color: '#64748b' },
+  statusPill: { backgroundColor: '#f0eff9' },
+  statusPillText: { fontSize: 11, fontWeight: '700', color: '#5738d8' },
+  createdAt: { fontSize: 12, color: '#667085' },
   sectionHeaderRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  sectionTitle: { fontSize: 15, fontWeight: '700', color: '#0f172a' },
-  sectionHint: { fontSize: 11, fontWeight: '600', color: '#4f46e5' },
+  sectionTitle: { fontSize: 15, fontWeight: '700', color: '#18213d' },
+  sectionHint: { fontSize: 11, fontWeight: '600', color: '#6c4cf6' },
   grid3: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   statTile: {
     width: '31%',
     flexGrow: 1,
-    backgroundColor: '#f8fafc',
+    backgroundColor: '#f7f7fc',
     borderRadius: 10,
     paddingVertical: 10,
     paddingHorizontal: 6,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#f1f5f9'
+    borderColor: '#ececf6'
   },
-  statLabel: { fontSize: 11, fontWeight: '500', color: '#64748b' },
+  statLabel: { fontSize: 11, fontWeight: '500', color: '#667085' },
   statValue: { fontSize: 16, fontWeight: '700', marginTop: 2 },
   retrySection: { gap: 8, marginTop: 4 },
   retryButton: {
@@ -485,7 +490,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 18,
     borderWidth: 1,
-    borderColor: '#e2e8f0',
+    borderColor: '#e1e2ef',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -496,27 +501,27 @@ const styles = StyleSheet.create({
   metricBox: {
     width: '47%',
     flexGrow: 1,
-    backgroundColor: '#f8fafc',
+    backgroundColor: '#f7f7fc',
     borderRadius: 12,
     padding: 12,
     borderWidth: 1,
-    borderColor: '#f1f5f9'
+    borderColor: '#ececf6'
   },
-  metricValue: { fontSize: 18, fontWeight: '700', color: '#0f172a', marginTop: 3 },
-  metricUnit: { fontSize: 12, fontWeight: '500', color: '#64748b' },
+  metricValue: { fontSize: 18, fontWeight: '700', color: '#18213d', marginTop: 3 },
+  metricUnit: { fontSize: 12, fontWeight: '500', color: '#667085' },
   previewBox: {
-    backgroundColor: '#eef2ff',
+    backgroundColor: '#f0eff9',
     borderRadius: 12,
     padding: 12,
     borderWidth: 1,
-    borderColor: '#c7d2fe',
+    borderColor: '#d9daeb',
     gap: 4
   },
-  previewCaption: { fontSize: 11, fontWeight: '700', color: '#4338ca' },
-  previewBody: { fontSize: 13, color: '#1e293b', lineHeight: 19 },
-  rawTemplate: { fontSize: 11, color: '#64748b', fontFamily: 'monospace' },
+  previewCaption: { fontSize: 11, fontWeight: '700', color: '#5738d8' },
+  previewBody: { fontSize: 13, color: '#18213d', lineHeight: 19 },
+  rawTemplate: { fontSize: 11, color: '#667085', fontFamily: 'monospace' },
   previewCta: {
-    backgroundColor: '#4f46e5',
+    backgroundColor: '#6c4cf6',
     borderRadius: 12,
     paddingVertical: 11,
     alignItems: 'center',
@@ -543,21 +548,21 @@ const styles = StyleSheet.create({
     paddingVertical: 2
   },
   errorCountText: { fontSize: 11, fontWeight: '700', color: '#ffffff' },
-  emptyJobs: { fontSize: 13, color: '#64748b', paddingVertical: 6 },
+  emptyJobs: { fontSize: 13, color: '#667085', paddingVertical: 6 },
   jobRow: {
-    backgroundColor: '#f8fafc',
+    backgroundColor: '#f7f7fc',
     borderRadius: 12,
     padding: 12,
     borderWidth: 1,
-    borderColor: '#e2e8f0',
+    borderColor: '#e1e2ef',
     gap: 6
   },
   jobTopRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  jobRecipientId: { fontSize: 13, fontWeight: '700', color: '#0f172a' },
-  jobDestination: { fontSize: 11, color: '#64748b', marginTop: 1 },
+  jobRecipientId: { fontSize: 13, fontWeight: '700', color: '#18213d' },
+  jobDestination: { fontSize: 11, color: '#667085', marginTop: 1 },
   jobStatusPill: { borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3 },
   jobStatusText: { fontSize: 10, fontWeight: '700' },
   jobMetaRow: { gap: 2 },
   jobMeta: { fontSize: 11, color: '#475569', fontWeight: '600' },
-  jobNote: { fontSize: 11, color: '#64748b' }
+  jobNote: { fontSize: 11, color: '#667085' }
 });

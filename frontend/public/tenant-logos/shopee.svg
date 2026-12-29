@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 72" width="220" height="72">
+  <g transform="translate(8,8)">
+    <!-- Shopping bag handle -->
+    <path d="M18 19 V14 C18 7.5 22.8 3 28 3 C33.2 3 38 7.5 38 14 V19" fill="none" stroke="#EE4D2D" stroke-width="4.2" stroke-linecap="round"/>
+    <!-- Shopping bag body -->
+    <path d="M8 18 H48 L51.5 52 C51.8 54.4 49.9 56 47.5 56 H8.5 C6.1 56 4.2 54.4 4.5 52 Z" fill="#EE4D2D"/>
+    <!-- Stylized S -->
+    <path d="M35.5 28.2 C35.5 24.8 32.3 23.1 28 23.1 C23.7 23.1 20.6 25.1 20.6 28.3 C20.6 31.6 23.6 32.9 28.3 33.9 C33.2 35 35.8 36.4 35.8 40.3 C35.8 44.3 32.4 46.6 27.6 46.6 C23.1 46.6 20 44.6 19.7 41.2 H23.9 C24.1 42.7 25.6 43.4 27.7 43.4 C30.2 43.4 31.7 42.3 31.7 40.5 C31.7 38.6 30 37.8 26.2 36.9 C21.8 35.9 16.7 34.4 16.7 28.6 C16.7 23.6 21.1 20 28 20 C34.5 20 39 23.1 39.4 28.2 Z" fill="#FFFFFF"/>
+  </g>
+  <text x="72" y="47" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="31" font-weight="700" fill="#EE4D2D" letter-spacing="-0.6">Shopee</text>
+</svg>

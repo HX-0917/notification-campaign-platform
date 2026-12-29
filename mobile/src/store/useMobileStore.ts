@@ -2,11 +2,11 @@ import { create } from 'zustand';
 
 export interface PushPreviewDraft {
   campaignId?: string;
+  tenantId: string;
   tenantLabel: string;
   title: string;
   body: string;
   recipientId: string;
-  recipientName: string;
   email: string;
   phone: string;
 }
