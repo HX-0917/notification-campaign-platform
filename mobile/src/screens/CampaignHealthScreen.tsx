@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import * as Notifications from 'expo-notifications';
 import {
@@ -7,11 +7,13 @@ import {
   RefreshControl,
   StyleSheet,
   Text,
+  TouchableOpacity,
   View
 } from 'react-native';
 import {
   computeHealthStatus,
   fetchActiveCampaigns,
+  fetchTenants,
   type MobileCampaignSummary
 } from '../api/campaigns';
 import {
@@ -19,6 +21,7 @@ import {
   saveCampaignsToOfflineCache
 } from '../storage/campaignCache';
 import { useMobileStore } from '../store/useMobileStore';
+import { CampaignDetailModal } from './CampaignDetailModal';
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -33,12 +36,33 @@ Notifications.setNotificationHandler({
 export function CampaignHealthScreen() {
   const { isOfflineFallback, setOfflineFallback, alertedCampaignIds, markAlerted } =
     useMobileStore();
+  const [selectedCampaign, setSelectedCampaign] = useState<MobileCampaignSummary | null>(null);
 
   useEffect(() => {
     if (Platform.OS !== 'web') {
       Notifications.requestPermissionsAsync().catch(() => {});
     }
   }, []);
+
+  const { data: tenants = [] } = useQuery({
+    queryKey: ['mobile-tenants'],
+    queryFn: async () => {
+      try {
+        return await fetchTenants();
+      } catch {
+        return [];
+      }
+    },
+    staleTime: 60000
+  });
+
+  const tenantNameById = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const tenant of tenants) {
+      map.set(tenant.id, tenant.name);
+    }
+    return map;
+  }, [tenants]);
 
   const { data: campaigns = [], isLoading, isRefetching, refetch } = useQuery<MobileCampaignSummary[]>({
     queryKey: ['mobile-campaigns'],
@@ -112,7 +136,9 @@ export function CampaignHealthScreen() {
               ))}
             </View>
             <Text style={styles.listTitle}>Active and recent campaigns</Text>
-            <Text style={styles.subtitle}>Pull down to refresh. Select Push Previewer below to preview a notification.</Text>
+            <Text style={styles.subtitle}>
+              Pull down to refresh or tap any campaign for detailed telemetry and recipient logs.
+            </Text>
           </View>
         }
         refreshControl={
@@ -129,16 +155,22 @@ export function CampaignHealthScreen() {
         renderItem={({ item }) => {
           const { label, failureRatePct } = computeHealthStatus(item);
           const isHealthy = label === 'HEALTHY';
+          const tenantName = tenantNameById.get(item.tenantId);
+          const createdLabel = new Date(item.createdAt).toLocaleString();
 
           return (
-            <View style={styles.card}>
+            <TouchableOpacity
+              style={styles.card}
+              activeOpacity={0.75}
+              onPress={() => setSelectedCampaign(item)}
+            >
               <View style={styles.cardHeader}>
                 <View style={{ flex: 1, paddingRight: 8 }}>
                   <Text style={styles.campaignName} numberOfLines={1}>
                     {item.name}
                   </Text>
-                  <Text style={styles.tenantMeta}>
-                    {item.tenantId} • {item.channel} • {item.status}
+                  <Text style={styles.tenantMeta} numberOfLines={1}>
+                    {tenantName ? `${tenantName} (${item.tenantId})` : item.tenantId} • {item.channel} • {item.status}
                   </Text>
                 </View>
 
@@ -179,9 +211,22 @@ export function CampaignHealthScreen() {
                   </Text>
                 </View>
               </View>
-            </View>
+
+              <View style={styles.cardFooter}>
+                <Text style={styles.createdMeta} numberOfLines={1}>
+                  Created: {createdLabel}
+                </Text>
+                <Text style={styles.detailsLink}>{'View details ›'}</Text>
+              </View>
+            </TouchableOpacity>
           );
         }}
+      />
+
+      <CampaignDetailModal
+        campaign={selectedCampaign}
+        tenantName={selectedCampaign ? tenantNameById.get(selectedCampaign.tenantId) : undefined}
+        onClose={() => setSelectedCampaign(null)}
       />
     </View>
   );
@@ -233,6 +278,18 @@ const styles = StyleSheet.create({
   },
   statLabel: { fontSize: 11, color: '#64748b', fontWeight: '500' },
   statValue: { fontSize: 16, fontWeight: '700', marginTop: 2 },
+  cardFooter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 12,
+    paddingTop: 10,
+    borderTopWidth: 1,
+    borderTopColor: '#f1f5f9',
+    gap: 8
+  },
+  createdMeta: { flex: 1, fontSize: 11, color: '#64748b' },
+  detailsLink: { fontSize: 12, fontWeight: '700', color: '#4f46e5' },
   emptyBox: { padding: 36, alignItems: 'center' },
   emptyTitle: { fontSize: 15, fontWeight: '600', color: '#0f172a' },
   emptySubtitle: { fontSize: 12, color: '#64748b', textAlign: 'center', marginTop: 6 }
