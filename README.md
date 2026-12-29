@@ -100,6 +100,10 @@ mvn test
 ```
 Runs unit tests (`TokenBucketRateLimiterTest`, `ResiliencyAndMaskingTest`, `StreamingCsvParserTest`, `RuleEngineTest`) and full Spring Boot integration test (`CampaignApiIntegrationTest` verifying Flyway migrations, streaming CSV ingestion, suppression skipping, async worker execution, idempotent DB logging, and quota rejection).
 
+### Optional assessment demo data
+
+Set `DEMO_SEED_ENABLED=true` when starting a local assessment database to create labelled demo tenants and campaigns through the normal processing pipeline. The seeder is off by default and does not reset existing data. See [Demo seeding](docs/DEMO_SEEDING.md) for PowerShell commands and scenarios.
+
 ---
 
 ## Running the Part 4 Benchmark (2M Recipient Scaling)

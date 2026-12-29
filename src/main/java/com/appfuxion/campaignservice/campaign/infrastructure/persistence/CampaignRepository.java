@@ -36,6 +36,8 @@ public interface CampaignRepository extends JpaRepository<Campaign, String> {
 
     Optional<Campaign> findByIdAndTenantId(String id, String tenantId);
 
+    boolean existsByTenantIdAndName(String tenantId, String name);
+
     boolean existsByTenantIdAndChannelAndMessageHashAndCreatedAtAfter(
             String tenantId, Channel channel, String messageHash, Instant after);
 
