@@ -30,7 +30,7 @@ notification-campaign-platform/
 - **Java 17+** (tested with Java 17 / Java 21 / Java 23)
 - **Maven 3.9+** (or IntelliJ IDEA bundled Maven)
 - **MySQL 8.0** (running locally on `localhost:3306`, viewable via **MySQL Workbench**)
-- **Node.js 20+** & **npm**
+- **Node.js 22.13+** (22.x) or **24.3+** (24.x) and **npm** for Expo SDK 58
 - **Python 3.10+** (optional, for Part 4 benchmark script)
 
 ---
@@ -84,6 +84,8 @@ Open **`http://localhost:5173`** (proxied to `http://localhost:8080`).
 ---
 
 ### 3. Start the Mobile Monitoring App (Part 2 — React Native Expo)
+
+The mobile app uses **Expo SDK 58**. Use an Expo Go build that supports SDK 58.
 
 Start the Spring Boot backend first using the instructions above. Open a second
 terminal at the repository root. These relative commands work from any checkout

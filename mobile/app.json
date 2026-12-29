@@ -21,7 +21,9 @@
     },
     "plugins": [
       "expo-local-authentication",
-      "expo-sqlite"
+      "expo-sqlite",
+      "expo-asset",
+      "expo-status-bar"
     ]
   }
 }

@@ -44,6 +44,9 @@ jobs:
       - name: Typecheck Mobile App
         working-directory: mobile
         run: npm ci && npm run typecheck
+      - name: Bundle Mobile App for Android
+        working-directory: mobile
+        run: npx expo export --platform android --output-dir dist-ci
 
   compose-smoke:
     runs-on: ubuntu-latest
