@@ -1,7 +1,8 @@
 import React from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { StatusBar } from 'expo-status-bar';
-import { SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { BiometricGate } from './src/components/BiometricGate';
 import { CampaignHealthScreen } from './src/screens/CampaignHealthScreen';
 import { PushPreviewScreen } from './src/screens/PushPreviewScreen';
@@ -17,7 +18,7 @@ function MainShell() {
   }
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView style={styles.safe} edges={['top', 'right', 'bottom', 'left']}>
       <StatusBar style="dark" />
       <View style={styles.header}>
         <Text style={styles.headerTitle}>NotifyOps Monitor</Text>
@@ -54,9 +55,11 @@ function MainShell() {
 
 export default function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <MainShell />
-    </QueryClientProvider>
+    <SafeAreaProvider>
+      <QueryClientProvider client={queryClient}>
+        <MainShell />
+      </QueryClientProvider>
+    </SafeAreaProvider>
   );
 }
 

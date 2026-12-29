@@ -40,7 +40,7 @@ export function CampaignHealthScreen() {
     }
   }, []);
 
-  const { data: campaigns = [], isRefetching, refetch } = useQuery<MobileCampaignSummary[]>({
+  const { data: campaigns = [], isLoading, isRefetching, refetch } = useQuery<MobileCampaignSummary[]>({
     queryKey: ['mobile-campaigns'],
     queryFn: async () => {
       try {
@@ -55,6 +55,12 @@ export function CampaignHealthScreen() {
     },
     refetchInterval: 5000
   });
+
+  const totals = campaigns.reduce((sum, campaign) => ({
+    sent: sum.sent + campaign.sentCount,
+    failed: sum.failed + campaign.failedCount,
+    pending: sum.pending + campaign.pendingCount
+  }), { sent: 0, failed: 0, pending: 0 });
 
   useEffect(() => {
     campaigns.forEach((campaign) => {
@@ -88,12 +94,32 @@ export function CampaignHealthScreen() {
         data={campaigns}
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.listContent}
+        ListHeaderComponent={
+          <View style={styles.listHeader}>
+            <Text style={styles.sectionTitle}>Campaign Health</Text>
+            <Text style={styles.subtitle}>Delivery overview for the latest {campaigns.length} campaigns</Text>
+            <View style={styles.statsRow}>
+              {([
+                ['Sent', totals.sent, '#059669'],
+                ['Failed', totals.failed, '#e11d48'],
+                ['Pending', totals.pending, '#4f46e5']
+              ] as const).map(([label, value, color]) => (
+                <View key={label} style={styles.statBox}>
+                  <Text style={styles.statLabel}>{label}</Text>
+                  <Text style={[styles.statValue, { color }]}>{value.toLocaleString()}</Text>
+                </View>
+              ))}
+            </View>
+            <Text style={styles.listTitle}>Recent campaigns</Text>
+            <Text style={styles.subtitle}>Pull down to refresh. Select Push Previewer below to preview a notification.</Text>
+          </View>
+        }
         refreshControl={
           <RefreshControl refreshing={isRefetching} onRefresh={() => { void refetch(); }} />
         }
         ListEmptyComponent={
           <View style={styles.emptyBox}>
-            <Text style={styles.emptyTitle}>No campaigns synced yet</Text>
+            <Text style={styles.emptyTitle}>{isLoading ? 'Loading campaigns…' : 'No campaigns synced yet'}</Text>
             <Text style={styles.emptySubtitle}>
               Pull down to refresh once the Spring Boot API is running on port 8080.
             </Text>
@@ -171,6 +197,10 @@ const styles = StyleSheet.create({
   },
   offlineText: { color: '#92400e', fontSize: 12, fontWeight: '600', textAlign: 'center' },
   listContent: { padding: 16, gap: 12 },
+  listHeader: { gap: 8, marginBottom: 4 },
+  sectionTitle: { fontSize: 22, fontWeight: '700', color: '#0f172a' },
+  listTitle: { fontSize: 17, fontWeight: '700', color: '#0f172a', marginTop: 8 },
+  subtitle: { fontSize: 13, color: '#64748b', lineHeight: 19 },
   card: {
     backgroundColor: '#ffffff',
     borderRadius: 16,
