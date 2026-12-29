@@ -6,6 +6,7 @@ const TENANT_LOGOS: Record<string, ImageSourcePropType> = {
   'tenant-airasia-02': require('../../assets/tenant-logos/airasia.png'),
   'tenant-grab-03': require('../../assets/tenant-logos/grab.png'),
   'tenant-shopee-04': require('../../assets/tenant-logos/shopee.png'),
+  'tenant-cimb-05': require('../../assets/tenant-logos/cimb.png'),
   'tenant-quota-exceeded': require('../../assets/tenant-logos/tng.png')
 };
 

@@ -6,6 +6,7 @@ const marks: Record<string, { src: string; name: string }> = {
   'tenant-airasia-02': { src: '/tenant-logos/airasia.svg', name: 'AirAsia' },
   'tenant-grab-03': { src: '/tenant-logos/grab.svg', name: 'Grab' },
   'tenant-shopee-04': { src: '/tenant-logos/shopee.svg', name: 'Shopee MY' },
+  'tenant-cimb-05': { src: '/tenant-logos/cimb.svg', name: 'CIMB Bank' },
   'tenant-quota-exceeded': { src: '/tenant-logos/tng.svg', name: 'Touch n Go eWallet' }
 };
 
